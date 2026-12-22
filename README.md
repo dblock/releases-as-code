@@ -1,4 +1,4 @@
-# Release as Code
+# Releases as Code
 
 Shared conventions for the libraries that implement [Releases as Code](https://code.dblock.org/2026/11/12/releases-as-code.html).
 
