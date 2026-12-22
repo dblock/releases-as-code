@@ -4,6 +4,7 @@ This is the design that the [libraries](README.md#libraries) share. Each rule is
 
 - [Principles](#principles)
 - [Public Parameters](#public-parameters)
+- [Names](#names)
 - [Release Order](#release-order)
 - [Versions](#versions)
 - [Changelogs](#changelogs)
@@ -41,9 +42,9 @@ A library uses the tools and formats of its language and registry. It is not a g
 
 Public parameters take values that say what they mean, not true/false switches. This covers workflow and action inputs, configuration keys, command line flags and documented outputs. `dry-run` is the exception and stays a boolean. A boolean already released stays until a breaking release replaces it. Never add a new one.
 
-Command names, workflow inputs and release order match across libraries, unless a language or registry requires a difference. The library's design document records the reason.
+## Names
 
-The shared command names are `prepare`, `release`, `preflight` and `verify`, and `reserve`, `trust` and `bootstrap` for new packages. Ruby exposes its steps as Rake tasks. Swift has no `prepare` or `verify` command.
+Public names and release order match across libraries, unless a language or registry requires a difference. The library's design document records the reason. [Names](design/names.md) lists the commands, inputs, configuration keys, environment variables, hook steps and types, and how each is spelled. Ruby exposes its steps as Rake tasks. Swift has no `prepare` or `verify` command.
 
 ## Release Order
 
@@ -72,7 +73,7 @@ The version file or manifest holds the version of the next release. An explicit 
 
 Swift has no version file. Its version comes from the argument or the changelog heading, and `major`, `minor` and `patch` bump the latest released version.
 
-The version is valid for its registry and written the way the registry expects. Build metadata is rejected. The tag is `v` followed by the version. Swift puts the configured `tagPrefix` in place of `v`.
+The version is valid for its registry and written the way the registry expects. Build metadata is rejected. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
 
 The date is captured once, in the configured time zone, which defaults to `UTC`.
 
@@ -291,11 +292,11 @@ The success callback runs once, after the whole release, and never for a prepare
 
 A release works with no configuration file where the ecosystem allows. Settings live in a file at the root of the repository: `npr.config.js`, `rgr.json` or the `Rakefile`, `rcr.toml`, `npr.json` or `spr.json`. Unknown keys, wrong types and repeated values are errors. Commands are lists of a program and its arguments, run without a shell.
 
-The keys below are spelled as most libraries spell them. Swift uses camelCase, npm configures with JavaScript objects, and Rust calls destinations `publication`.
+The main keys are below, and [Names](design/names.md#configuration-files) lists the rest. npm configures with JavaScript objects and writes them in camelCase.
 
 | Key | Default |
 | --- | --- |
-| `workflow` | The version file or argument, `numeric`, or `standard` in Swift. `semantic` chooses the version from commits. |
+| `workflow` | `numeric`, the version file or argument. `semantic` chooses the version from commits. |
 | `changelog` | `CHANGELOG.md` |
 | `changelog-format` | Detected |
 | `next-version` | `patch` |
@@ -327,7 +328,7 @@ A release is started by dispatching a release branch. A channel build may also r
 | `container` | Empty |
 | `system-setup-command` | Empty |
 
-Swift calls `version` `bump`, and Ruby calls `system-setup-command` `system-setup`. Inputs for a language's toolchain and project commands are documented by each library.
+Inputs for a language's toolchain and project commands are documented by each library.
 
 ### Setup Commands
 
