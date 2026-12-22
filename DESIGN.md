@@ -50,7 +50,7 @@ Public names and release order match across libraries, unless a language or regi
 
 A release runs these steps in order. A failed step stops the later ones.
 
-1. Capture the source commit, version and date once. The checkout is clean, and at the tip of a [release branch](#release-branches) on the remote.
+1. Capture the source commit, version and date once. The checkout is clean, and at the tip of a [release branch](#release-branches) on the remote. A [rerun from the source commit](#reruns) of a pushed release is the exception.
 2. Run [preflight](#preflight).
 3. Set the version, references and changelog, and run the project's validation commands.
 4. Commit only the files the release changed.
@@ -188,6 +188,8 @@ The artifacts and diagnostics are for people. A release never restores them auto
 
 Running a release again reads what exists. It reuses a matching commit, tag, registry version, hosted release and asset, and creates what is missing. A conflict stops it. A rerun never rewinds a branch, moves a release tag or overwrites published content. So project commands and hooks must be safe to run again.
 
+A rerun may also start again from the source commit of a release that was already pushed. It is accepted when the branch contains a tagged release commit made from that commit. It moves the checkout forward, finishes that release and makes no second release commit. Rust still refuses this when the release needed no release commit.
+
 An upload is never retried automatically. A timeout may follow acceptance, so only a registry lookup decides. A version that the registry already has is accepted only when its contents match.
 
 If the release branch moves before publication, the release stops. If it moves after publication, the maintainer finishes the release by hand from the preserved artifacts, unless the remote already contains the release commit.
@@ -260,7 +262,7 @@ Only stable releases move them, and only forward, so a patch of an older line le
 
 ## GitHub Releases
 
-The GitHub Release is created after the tag is on the remote, and never creates a tag. Its tag and title are the release tag. Its notes are the released changelog section or the generated notes.
+The GitHub Release is created after the tag is on the remote, and never creates a tag. Its tag and title are the release tag. Its notes are the released changelog section or the generated notes. GitHub may not see a pushed tag right away, so a library waits for the tag or retries the creation, up to 6 times, 5 seconds apart, or names the release commit when it creates the release.
 
 A rerun finds the release by its tag, reuses what matches and uploads what is missing. It corrects a wrong prerelease or latest flag.
 
