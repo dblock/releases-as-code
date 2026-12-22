@@ -144,7 +144,7 @@ A channel publishes a build of every tested commit, such as `1.3.0-next.14`, wit
 - The GitHub Release is a prerelease and never the latest.
 - The destinations default to GitHub alone, because registry versions are permanent.
 - The tested commit is in the history of a release branch and may be behind its tip.
-- After CI, npm, Rust and Swift build for the branch that CI ran on. .NET uses the first release branch that has the commit, the default branch first. Ruby builds only the default branch after CI.
+- After CI, the build is made for the branch that CI ran on.
 - A rerun on a commit that already has a build finishes that build.
 - Builds of a channel run one at a time.
 
