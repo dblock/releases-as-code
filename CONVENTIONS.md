@@ -5,10 +5,6 @@ These rules apply to every library listed in the [README](README.md#libraries). 
 ## Design Rules
 
 - Public parameters take values that say what they mean, not true/false switches. This covers workflow and action inputs, configuration keys, command line flags and documented outputs. `dry-run` is the exception and stays a boolean. A boolean already released stays until a breaking release replaces it. Never add a new one.
-- A release is a prerelease because its version is one, such as `1.2.0-rc.1`.
-- The version `next` selects a channel build.
-- Attestations are a list of kinds, such as `build-provenance`.
-- In a library that publishes container images, never replace a version tag, never move `latest` or `major.minor` to an older version, and send registry credentials only to the registry and its HTTPS token service.
 - Command names, workflow inputs and release order match across libraries, unless a language or registry requires a difference. Record the reason for it in that library's design document.
 
 ## Feature Parity
@@ -20,6 +16,10 @@ When you add, change or remove a feature, or fix a bug the others may share:
 3. Do not change another library without the user's approval. Each approved change gets its own PR in that repository. Offer to open an issue for each one that is deferred.
 4. Match names, configuration keys, defaults and behavior, using each language's conventions. Say where they have to differ.
 5. Include the same list in the PR description under `### Sibling Parity`.
+
+## Feature Map
+
+[FEATURES](FEATURES.md) describes how shared features behave and maps which library has which. Read it before changing a feature. A change that adds, changes or removes a feature in any library is not finished until the map is updated, so offer a PR here along with it. Add a row for a new feature, with a value for every library. Mark a merged but unreleased feature as unreleased, and remove the mark when it ships.
 
 ## Blog Post
 

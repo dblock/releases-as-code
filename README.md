@@ -10,6 +10,10 @@ Shared conventions for the libraries that implement [Releases as Code](https://c
 - [nuget-package-release](https://github.com/dblock/nuget-package-release) (.NET)
 - [swift-package-release](https://github.com/dblock/swift-package-release) (Swift)
 
+## Features
+
+See [FEATURES](FEATURES.md) for how shared features behave and which library has which.
+
 ## Conventions
 
 See [CONVENTIONS](CONVENTIONS.md) for the rules that all the libraries follow.
