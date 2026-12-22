@@ -65,6 +65,8 @@ A release runs these steps in order. A failed step stops the later ones.
 13. [Verify](#verification) what was released.
 14. Run the success callbacks.
 
+Validation runs on the edited files. When it fails, .NET and Swift restore the files they changed, and npm, Ruby and Rust leave the edits in the checkout. In Ruby, `validate-command` runs before any edit, and `test-command` tests the edited files.
+
 A stable release publishes to the registry before it pushes, so a rejected version is never tagged on the remote. A failure between the two leaves a published version without a tag, which the preserved artifacts and a rerun recover. A [channel build](#prerelease-channels) pushes its tag first. Swift has no registry to upload to, so its tag is the publication. It attests before it creates the tag, and publishes containers after the next version and verification.
 
 ## Versions
@@ -73,7 +75,7 @@ The version file or manifest holds the version of the next release. An explicit 
 
 Swift has no version file. Its version comes from the argument or the changelog heading, and `major`, `minor` and `patch` bump the latest final release.
 
-The version is valid for its registry and written the way the registry expects. Build metadata is rejected. A new version is higher than every release tagged on the current branch's history, so a maintenance branch can release an older line. A rerun of the same release is allowed. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
+The version is valid for its registry and written the way the registry expects. Build metadata is rejected. A new version is higher than every release tagged on the current branch's history, so a maintenance branch can release an older line. A rerun of the same release is allowed. A channel build is compared with stable releases only. Ruby, Rust and Swift also compare it with prereleases, and .NET only refuses one whose stable version is already tagged. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
 
 The date is captured once, in the configured time zone, which defaults to `UTC`.
 
@@ -145,7 +147,7 @@ A channel publishes a build of every tested commit, such as `1.3.0-next.14`, wit
 - A rerun on a commit that already has a build finishes that build.
 - Builds of a channel run one at a time.
 
-`keep` limits how many builds stay on GitHub. After a build, older GitHub prereleases of the channel are deleted with their tags, the release first. The current build, stable releases, drafts and other channels stay. Registry versions are never removed. Ruby also keeps the highest build of each unreleased version, and Rust of each version, which numbers the next one. .NET keeps the tags of a channel that publishes to nuget.org, because the packages point at them. It removes the tag of a draft, though the draft stays.
+`keep` limits how many builds stay on GitHub. After a build, older GitHub prereleases of the channel are deleted with their tags, the release first. The current build, stable releases, drafts and other channels stay. Registry versions are never removed. npm and Rust also keep the highest build of each version, and Ruby of each unreleased version, which numbers the next one. .NET keeps the tags of a channel that publishes to nuget.org, because the packages point at them. It removes the tag of a draft, though the draft stays.
 
 ## Artifacts
 
@@ -201,7 +203,7 @@ Preflight finds missing permissions before any edit, push or publication. It cha
 - Repository rulesets that would reject the branch, tag or floating tag pushes. A rule the token can bypass is fine. Classic branch protection needs admin access to read, so it only warns.
 - With containers, the tags of each registry repository.
 
-A channel checks only what it pushes and publishes. Preflight cannot prove that a registry will accept a package. Every reusable workflow runs preflight as its own step before releasing.
+A channel checks only what it pushes and publishes. Preflight cannot prove that a registry will accept a package. Every reusable workflow runs preflight as its own step before releasing. When that step fails, the failure callback runs once.
 
 ## Dry Run
 
@@ -315,7 +317,7 @@ A library offers a reusable workflow, a composite action where the platform allo
 
 The reusable workflow runs in the `release` environment, so required reviewers can gate publication. It declares no permissions of its own. The caller grants `contents: write` to push and release, `id-token: write` for trusted publishing, `actions: read` for artifacts, `attestations: write` for attestations and `packages: write` for `ghcr.io`.
 
-A release is started by dispatching a release branch. A channel build may also run from CI after a push to a release branch of the same repository, never from a fork or a pull request. Releases queue one at a time per repository, not per branch, and never cancel each other. Channel runs queue apart from releases.
+A release is started by dispatching a release branch. A channel build may also run from CI after a push to a release branch of the same repository, never from a fork or a pull request. Releases queue one at a time per repository, not per branch, and never cancel a running release. GitHub keeps only one pending run per queue, so a third dispatch replaces the waiting one. Channel builds after CI queue apart from releases.
 
 | Input | Default |
 | --- | --- |

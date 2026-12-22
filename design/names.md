@@ -45,6 +45,7 @@ The commands are `prepare`, `release`, `preflight`, `verify`, `reserve`, `trust`
 | `--config` | The configuration file |
 | `--artifact-directory` | Where the preserved artifacts are |
 | `--attestations` | The attestation kinds |
+| `--phase` | The part of a release to run, such as `preflight` |
 | `--dry-run` | Change nothing |
 | `--name`, `--license` | The package to reserve, and its license |
 | `--repo`, `--file`, `--env` | The repository, workflow file and environment to trust, by default `release.yml` and `release` |
