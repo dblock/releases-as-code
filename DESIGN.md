@@ -73,7 +73,7 @@ The version file or manifest holds the version of the next release. An explicit 
 
 Swift has no version file. Its version comes from the argument or the changelog heading, and `major`, `minor` and `patch` bump the latest released version.
 
-The version is valid for its registry and written the way the registry expects. Build metadata is rejected. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
+The version is valid for its registry and written the way the registry expects. Build metadata is rejected. A new version is higher than every release tagged on the current branch's history, so a maintenance branch can release an older line. A rerun of the same release is allowed. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
 
 The date is captured once, in the configured time zone, which defaults to `UTC`.
 
