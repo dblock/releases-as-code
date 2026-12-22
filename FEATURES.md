@@ -19,38 +19,38 @@ Unreleased means merged but not yet in a release. Numbers refer to the [notes](#
 |---|---|---|---|---|---|
 | Reusable Workflow | Yes | Yes | Yes | Yes | Yes |
 | Composite Action | Yes | Yes | Yes | Yes | No |
-| Command Line | Yes | Yes (1) | Yes | Yes | Yes |
-| Configuration File | Yes | Partial (2) | Yes | Yes | Yes |
-| Dry Run | Partial (3) | Partial (3) | Yes | Partial (3) | Partial (4) |
-| Preflight Command | Yes | Yes | Yes | Yes | Partial (4) |
-| Verify After Release | Yes | Yes | Yes | Yes | Partial (5) |
+| Command Line | Yes | Yes<sup>1</sup> | Yes | Yes | Yes |
+| Configuration File | Yes | Partial<sup>2</sup> | Yes | Yes | Yes |
+| Dry Run | Partial<sup>3</sup> | Partial<sup>3</sup> | Yes | Partial<sup>3</sup> | Partial<sup>4</sup> |
+| Preflight Command | Yes | Yes | Yes | Yes | Partial<sup>4</sup> |
+| Verify After Release | Yes | Yes | Yes | Yes | Partial<sup>5</sup> |
 | Trusted Publishing | Yes | Yes | Yes | Yes | N/A |
-| New Package Setup Commands | Yes | No | No | No | N/A (6) |
-| GitHub-Only Release | Yes | Partial (7) | Yes | Partial (8) | Yes |
+| New Package Setup Commands | Yes | No | No | No | N/A<sup>6</sup> |
+| GitHub-Only Release | Yes | Partial<sup>7</sup> | Yes | Partial<sup>8</sup> | Yes |
 | Changelog: Keep a Changelog | Yes | Yes | Yes | Yes | No |
 | Changelog: Intridea | Yes | Yes | Yes | Yes | Yes |
 | GitHub Release Notes Format | Yes | Yes | Yes | Yes | Yes |
 | Semantic Versioning From Commits | Yes | Yes | Yes | Yes | Yes |
 | Next Development Version | Yes | Yes | Yes | Yes | Yes |
-| Disable Next Development Version | Yes | Partial (9) | Yes | Yes | No |
+| Disable Next Development Version | Yes | Partial<sup>9</sup> | Yes | Yes | No |
 | Version References | Yes | Yes | Yes | Yes | Yes |
-| Markdown Section Editing | Yes | Yes | Yes | Partial (10) | Partial (10) |
+| Markdown Section Editing | Yes | Yes | Yes | Partial<sup>10</sup> | Partial<sup>10</sup> |
 | Lifecycle Hooks in Code | Yes | Yes | Yes | Yes | No |
-| Shell Command Hooks | Partial (11) | Yes | Yes | Yes | Yes |
+| Shell Command Hooks | Partial<sup>11</sup> | Yes | Yes | Yes | Yes |
 | Project Code Entry Point | Yes | Yes | Yes | Yes | Yes |
 | Testing Helpers for Consumers | Yes | Yes | Yes | Yes | No |
 | Prereleases | Yes | Yes | Yes | Yes | Yes |
 | Pre-Release Channels | Yes | Yes | Yes | Yes | Yes |
 | Maintenance Branches | Yes | Yes | Yes | Yes | Yes |
-| Several Packages, One Version | Partial (12) | Yes | Yes | Yes | N/A |
+| Several Packages, One Version | Partial<sup>12</sup> | Yes | Yes | Yes | N/A |
 | GitHub Release Assets | Yes | Yes | Yes | Yes | Yes |
 | Downloads Before Packaging | Yes | Yes | Yes | Yes | Yes |
 | Container Image Publishing | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Build Provenance Attestations | Yes | Yes | Yes | Yes | Yes |
 | Floating Git Tags (`v1`, `v1.2`) | Yes | No | No | No | No |
-| Safe Rerun After Failure | Yes | Yes | Yes | Yes | Partial (13) |
+| Safe Rerun After Failure | Yes | Yes | Yes | Yes | Partial<sup>13</sup> |
 | Time Zone | Yes | Yes | Yes | Yes | No |
-| Custom Git Identity | Partial (14) | Yes | Yes | Partial (14) | No |
+| Custom Git Identity | Partial<sup>14</sup> | Yes | Yes | Partial<sup>14</sup> | No |
 | Runner, Container and System Setup | Yes | Yes | Yes | Yes | Yes |
 
 ## Notes
