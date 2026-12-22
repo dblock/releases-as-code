@@ -65,7 +65,7 @@ A release runs these steps in order. A failed step stops the later ones.
 13. [Verify](#verification) what was released.
 14. Run the success callbacks.
 
-Validation runs on the edited files. A failure before the release commit restores them. New files and other changes stay in the checkout and are listed. npm also keeps a release file that changed after preparation. Ruby restores what `release:prepare` edited, so a custom `prepare-command` that does not run it restores nothing. A custom Rust provider restores nothing unless it implements it. Swift also removes its tag and release commit when a failure comes before the push.
+Validation runs on the edited files. The project's tests and lint have no time limit other than the job's. A failure before the release commit restores them. New files and other changes stay in the checkout and are listed. npm also keeps a release file that changed after preparation. Ruby restores what `release:prepare` edited, so a custom `prepare-command` that does not run it restores nothing. A custom Rust provider restores nothing unless it implements it. Swift also removes its tag and release commit when a failure comes before the push.
 
 A stable release publishes to the registry before it pushes, so a rejected version is never tagged on the remote. A failure between the two leaves a published version without a tag, which the preserved artifacts and a rerun recover. A [channel build](#prerelease-channels) pushes its tag first. Swift has no registry to upload to, so its tag is the publication. It attests before it creates the tag, and publishes containers after the next version and verification.
 
@@ -180,7 +180,7 @@ Files go into empty directories that Git ignores. Two downloads with the same pa
 
 ### Preservation
 
-In GitHub Actions, the packages, assets and a Git bundle of the release commit and tag are uploaded as a workflow artifact before anything is published. The release downloads the upload again and checks its run, attempt and bytes. A missing or partial upload stops the release. Artifacts are kept for 30 days. Swift uploads none, because a rerun rebuilds from the pushed tag.
+In GitHub Actions, the packages, assets and a Git bundle of the release commit and tag are uploaded as a workflow artifact before anything is published. The release downloads the upload again and checks its run, attempt and bytes. A missing or partial upload stops the release. GitHub may not show a new upload at once, so an artifact that is not found is read up to 6 times, 5 seconds apart. Artifacts are kept for 30 days. Swift uploads none, because a rerun rebuilds from the pushed tag.
 
 The artifacts and diagnostics are for people. A release never restores them automatically, never skips a step because a file says it ran, and never picks an older release by itself.
 

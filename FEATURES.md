@@ -8,44 +8,44 @@ See [DESIGN](DESIGN.md) for how a library that has one of these features behaves
 
 ## Feature Map
 
-Unreleased means merged but not yet in a release. Numbers refer to the [notes](#notes).
+Numbers refer to the [notes](#notes).
 
 | Feature | npm | Ruby | Rust | .NET | Swift |
 |---|---|---|---|---|---|
 | Reusable Workflow | Yes | Yes | Yes | Yes | Yes |
-| Composite Action | Yes | Yes | Yes | Yes | Unreleased |
+| Composite Action | Yes | Yes | Yes | Yes | Yes |
 | Command Line | Yes | Yes<sup>1</sup> | Yes | Yes | Yes |
-| Configuration File | Yes | Unreleased | Yes | Yes | Yes |
-| Dry Run | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
-| Preflight Command | Yes | Yes | Yes | Yes | Unreleased |
-| Verify After Release | Yes | Yes | Yes | Yes | Unreleased |
+| Configuration File | Yes | Yes | Yes | Yes | Yes |
+| Dry Run | Yes | Yes | Yes | Yes | Yes |
+| Preflight Command | Yes | Yes | Yes | Yes | Yes |
+| Verify After Release | Yes | Yes | Yes | Yes | Yes |
 | Trusted Publishing | Yes | Yes | Yes | Yes | N/A |
-| New Package Setup Commands | Yes | Unreleased<sup>2</sup> | Unreleased | No | N/A<sup>3</sup> |
-| GitHub-Only Release | Yes | Unreleased | Yes | Unreleased | Yes |
-| Changelog: Keep a Changelog | Yes | Yes | Yes | Yes | Unreleased |
+| New Package Setup Commands | Yes | Yes<sup>2</sup> | Yes | No | N/A<sup>3</sup> |
+| GitHub-Only Release | Yes | Yes | Yes | Yes | Yes |
+| Changelog: Keep a Changelog | Yes | Yes | Yes | Yes | Yes |
 | Changelog: Intridea | Yes | Yes | Yes | Yes | Yes |
 | GitHub Release Notes Format | Yes | Yes | Yes | Yes | Yes |
 | Semantic Versioning From Commits | Yes | Yes | Yes | Yes | Yes |
 | Next Development Version | Yes | Yes | Yes | Yes | Yes |
-| Disable Next Development Version | Yes | Unreleased | Yes | Yes | Unreleased |
+| Disable Next Development Version | Yes | Yes | Yes | Yes | Yes |
 | Version References | Yes | Yes | Yes | Yes | Yes |
-| Markdown Section Editing | Yes | Yes | Yes | Unreleased | Unreleased |
-| Lifecycle Hooks in Code | Yes | Yes | Yes | Yes | Unreleased |
-| Shell Command Hooks | Unreleased | Yes | Yes | Yes | Yes |
+| Markdown Section Editing | Yes | Yes | Yes | Yes | Yes |
+| Lifecycle Hooks in Code | Yes | Yes | Yes | Yes | Yes |
+| Shell Command Hooks | Yes | Yes | Yes | Yes | Yes |
 | Project Code Entry Point | Yes | Yes | Yes | Yes | Yes |
-| Testing Helpers for Consumers | Yes | Yes | Yes | Yes | Unreleased |
+| Testing Helpers for Consumers | Yes | Yes | Yes | Yes | Yes |
 | Prereleases | Yes | Yes | Yes | Yes | Yes |
 | Pre-Release Channels | Yes | Yes | Yes | Yes | Yes |
 | Maintenance Branches | Yes | Yes | Yes | Yes | Yes |
-| Several Packages, One Version | Unreleased | Yes | Yes | Yes | N/A |
+| Several Packages, One Version | Yes | Yes | Yes | Yes | N/A |
 | GitHub Release Assets | Yes | Yes | Yes | Yes | Yes |
 | Downloads Before Packaging | Yes | Yes | Yes | Yes | Yes |
-| Container Image Publishing | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
+| Container Image Publishing | Yes | Yes | Yes | Yes | Yes |
 | Build Provenance Attestations | Yes | Yes | Yes | Yes | Yes |
-| Floating Git Tags (`v1`, `v1.2`) | Yes | Unreleased | Unreleased | Unreleased | Unreleased |
-| Safe Rerun After Failure | Yes | Yes | Yes | Yes | Unreleased |
-| Time Zone | Yes | Yes | Yes | Yes | Unreleased |
-| Custom Git Identity | Unreleased | Yes | Yes | Unreleased | Unreleased |
+| Floating Git Tags (`v1`, `v1.2`) | Yes | Yes | Yes | Yes | Yes |
+| Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |
+| Time Zone | Yes | Yes | Yes | Yes | Yes |
+| Custom Git Identity | Yes | Yes | Yes | Yes | Yes |
 | Runner, Container and System Setup | Yes | Yes | Yes | Yes | Yes |
 
 ## Notes
