@@ -44,7 +44,7 @@ Public parameters take values that say what they mean, not true/false switches. 
 
 ## Names
 
-Public names and release order match across libraries, unless a language or registry requires a difference. The library's design document records the reason. [Names](design/names.md) lists the commands, inputs, configuration keys, environment variables, hook steps and types, and how each is spelled. Ruby exposes its steps as Rake tasks. Swift has no `prepare` or `verify` command.
+Public names and release order match across libraries, unless a language or registry requires a difference. The library's design document records the reason. [Names](design/names.md) lists the commands, inputs, configuration keys, environment variables, hook steps and types, and how each is spelled. Ruby exposes its steps as Rake tasks. Ruby and Swift have no `verify` command, and Swift has no `prepare` command.
 
 ## Release Order
 
@@ -65,13 +65,13 @@ A release runs these steps in order. A failed step stops the later ones.
 13. [Verify](#verification) what was released.
 14. Run the success callbacks.
 
-The registry comes before the push, so a rejected version is never tagged on the remote. A failure between the two leaves a published version without a tag, which the preserved artifacts and a rerun recover. Swift has no registry to upload to, so its tag is the publication, and its containers follow the next version and verification.
+A stable release publishes to the registry before it pushes, so a rejected version is never tagged on the remote. A failure between the two leaves a published version without a tag, which the preserved artifacts and a rerun recover. A [channel build](#prerelease-channels) pushes its tag first. Swift has no registry to upload to, so its tag is the publication. It attests before it creates the tag, and publishes containers after the next version and verification.
 
 ## Versions
 
 The version file or manifest holds the version of the next release. An explicit version overrides it. A channel name, such as `next`, selects a [channel build](#prerelease-channels). Several packages in one release share one version and one tag.
 
-Swift has no version file. Its version comes from the argument or the changelog heading, and `major`, `minor` and `patch` bump the latest released version.
+Swift has no version file. Its version comes from the argument or the changelog heading, and `major`, `minor` and `patch` bump the latest final release.
 
 The version is valid for its registry and written the way the registry expects. Build metadata is rejected. A new version is higher than every release tagged on the current branch's history, so a maintenance branch can release an older line. A rerun of the same release is allowed. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
 
@@ -95,23 +95,23 @@ A channel build has no next development version.
 
 A reference is a file and a pattern that captures a version. A release replaces what the pattern captures, in every match. A file or pattern that matches nothing stops the release.
 
-Version references hold the version of the package itself. They follow the release version, then the next development version. Release references point at what users can install, such as an install command in a README. They are set to stable releases only. Rust also sets them for a prerelease.
+Version references hold the version of the package itself. They follow the release version, then the next development version. Release references point at what users can install, such as an install command in a README. They are set to stable releases only.
 
 ## Changelogs
 
-The changelog formats are Keep a Changelog, with `[Unreleased]`, and Intridea, with `X.Y.Z (Next)`. The format is detected from the file. Empty, unknown or mixed formats stop the release before any edit. Ruby and npm also accept custom changelog classes.
+The changelog formats are Keep a Changelog, with `[Unreleased]`, and Intridea, with `X.Y.Z (Next)`. The format is detected from the file. Empty, unknown or mixed formats stop the release before any edit. npm and a Ruby `Rakefile` select the format by class instead, and also accept custom changelog classes.
 
 A release dates the unreleased section and uses it as the release notes. It then starts the next section. A present changelog must have entries or already have the section of this version, so that a rerun works. A placeholder line is not an entry.
 
 Editing ignores headings inside code blocks and keeps the file's line endings. Releasing a section that is already dated for this version changes nothing.
 
-A project may have no changelog, or set the format to `disabled`. The notes are then a fixed `Release X.Y.Z.` line. Swift instead requires a changelog with entries, generated notes or the semantic workflow.
+A project may have no changelog, or turn it off with the `disabled` format, or with `null` in npm and `nil` in a Ruby `Rakefile`. The notes are then the single line `Release X.Y.Z.`. Swift instead requires a changelog with entries, generated notes or the semantic workflow.
 
 ### GitHub Release Notes
 
 With the `github-release-notes` format, GitHub generates the notes from merged pull requests since the previous release, and the changelog file is not read or changed.
 
-The notes are generated once, before any edit. Notes without a pull request stop the release, even though GitHub adds a comparison link. The notes are kept in the annotated tag's message, and a rerun reads them from the tag instead of asking again.
+The notes are generated once, before any edit. Notes without a pull request stop the release, even though GitHub adds a comparison link. .NET channel builds accept them. The notes are kept in the annotated tag's message, and a rerun reads them from the tag instead of asking again.
 
 ## Semantic Releases
 
@@ -119,13 +119,13 @@ A semantic release is opt-in. It chooses the version from [Conventional Commits]
 
 A breaking change selects a major version, even from `0.x`. A feature selects a minor version. A fix, a performance change or a revert selects a patch. A revert cancels its original. Without any of these, the release stops before any edit, unless a version is given.
 
-The first release is `1.0.0`. .NET releases the version in its version file instead. An explicit version must be stable and higher than the previous release.
+The first release is `1.0.0`. An explicit version must be stable and higher than the previous release.
 
 Semantic releases are stable and run from the default branch only. They reject prereleases and [maintenance branches](#release-branches), since commit history could select a version that belongs to another line.
 
 The version is decided once, and later steps reuse the decision. The notes are generated from the same commits. .NET takes only the version from the commits, and its notes from the changelog or GitHub.
 
-The next development version is off by default. .NET and Swift leave it on.
+The next development version after a semantic release is off by default.
 
 ## Reviewed Releases
 
@@ -141,17 +141,17 @@ A channel publishes a build of every tested commit, such as `1.3.0-next.14`, wit
 - The tag is pushed before publishing to a registry, because the tag reserves the number.
 - The GitHub Release is a prerelease and never the latest.
 - The destinations default to GitHub alone, because registry versions are permanent.
-- The tested commit is in the history of a release branch and may be behind its tip. npm and .NET build channels from the default branch only.
+- The tested commit is in the history of a release branch and may be behind its tip.
 - A rerun on a commit that already has a build finishes that build.
 - Builds of a channel run one at a time.
 
-`keep` limits how many builds stay on GitHub. After a build, older GitHub prereleases of the channel are deleted with their tags, the release first. The current build, stable releases, drafts and other channels stay. Registry versions are never removed.
+`keep` limits how many builds stay on GitHub. After a build, older GitHub prereleases of the channel are deleted with their tags, the release first. The current build, stable releases, drafts and other channels stay. Registry versions are never removed. Ruby also keeps the highest build of each unreleased version, and Rust of each version, which numbers the next one. .NET keeps the tags of a channel that publishes to nuget.org, because the packages point at them. It removes the tag of a draft, though the draft stays.
 
 ## Artifacts
 
 The packages are built once, checked, and published exactly as checked. Publication never rebuilds them into different bytes. Ruby builds again in the publication process and checks the files against the attested digests.
 
-Builds are reproducible where the tools allow it, with `SOURCE_DATE_EPOCH` set to the time of the captured commit.
+Builds are reproducible where the tools allow it, with every build and package command getting `SOURCE_DATE_EPOCH`, set to the time of the source commit.
 
 Before publication, a release checks each package. Files that are not build output must match Git at the release commit, unless the project lists them as generated or downloaded. The exact archive is installed or exercised in a temporary consumer where the ecosystem allows it.
 
@@ -171,7 +171,7 @@ Package archives attached to a GitHub Release may be replaced when the registry 
 
 A release may include files that other jobs, earlier releases or the web provide. The sources are artifacts of the current workflow run, assets of releases of the same repository, and HTTPS URLs pinned by SHA-256. A release never searches other runs or picks the latest build, and never downloads its own recovery artifacts.
 
-Files go into empty directories that Git ignores. Two downloads with the same path fail, and an archive entry cannot leave its directory. A rerun in the same attempt reuses the files. A new attempt downloads again.
+Files go into empty directories that Git ignores. Two downloads with the same path fail, and an archive entry cannot leave its directory. A rerun in the same attempt reuses the files. A new attempt downloads again. .NET and Swift download again on every run.
 
 ## Recovery and Reruns
 
@@ -201,7 +201,7 @@ Preflight finds missing permissions before any edit, push or publication. It cha
 - Repository rulesets that would reject the branch, tag or floating tag pushes. A rule the token can bypass is fine. Classic branch protection needs admin access to read, so it only warns.
 - With containers, the tags of each registry repository.
 
-A channel checks only what it pushes and publishes. Preflight cannot prove that a registry will accept a package. Workflows run it first.
+A channel checks only what it pushes and publishes. Preflight cannot prove that a registry will accept a package. Every reusable workflow runs preflight as its own step before releasing.
 
 ## Dry Run
 
@@ -217,7 +217,7 @@ A dry run of a setup command only prints what the command would do.
 
 Verification checks the released version and the preserved bytes, never the current manifest or `HEAD`, which have moved on.
 
-Lookups are retried a bounded number of times, and only while a version is absent. A version that is still not visible is reported as unverified, not as a failed release, and nothing is published again. Authentication, transport and checksum errors fail.
+Lookups are retried a bounded number of times, and only while a version is absent. A version that is still not visible is reported as `not-visible`, or as a warning in Ruby, not as a failed release, and nothing is published again. Authentication, transport and checksum errors fail.
 
 `verify` is read-only.
 
@@ -259,7 +259,7 @@ Only stable releases move them, and only forward, so a patch of an older line le
 
 The GitHub Release is created after the tag is on the remote, and never creates a tag. Its tag and title are the release tag. Its notes are the released changelog section or the generated notes.
 
-A rerun finds the release by its tag, reuses what matches and uploads what is missing. It corrects a wrong prerelease or latest flag. A Rust GitHub-only release never changes existing release metadata, and stops on a conflict instead.
+A rerun finds the release by its tag, reuses what matches and uploads what is missing. It corrects a wrong prerelease or latest flag.
 
 A GitHub-only release publishes no package to a registry. Everything else is the same, and trusted publishing is skipped.
 
@@ -307,7 +307,7 @@ The main keys are below, and [Names](design/names.md#configuration-files) lists 
 | `version-references`, `release-references` | None |
 | `timezone` | `UTC` |
 
-A library documents its other keys.
+`rgr.json` has no `timezone` key, so set it with the workflow input. A library documents its other keys.
 
 ## Workflows
 
@@ -315,7 +315,7 @@ A library offers a reusable workflow, a composite action where the platform allo
 
 The reusable workflow runs in the `release` environment, so required reviewers can gate publication. It declares no permissions of its own. The caller grants `contents: write` to push and release, `id-token: write` for trusted publishing, `actions: read` for artifacts, `attestations: write` for attestations and `packages: write` for `ghcr.io`.
 
-A release is started by dispatching a release branch. A channel build may also run from CI after a push to the default branch of the same repository, never from a fork or a pull request. Releases of a repository queue and never cancel each other. Channel runs queue apart from releases.
+A release is started by dispatching a release branch. A channel build may also run from CI after a push to a release branch of the same repository, never from a fork or a pull request. Releases queue one at a time per repository, not per branch, and never cancel each other. Channel runs queue apart from releases.
 
 | Input | Default |
 | --- | --- |
@@ -328,7 +328,7 @@ A release is started by dispatching a release branch. A channel build may also r
 | `container` | Empty |
 | `system-setup-command` | Empty |
 
-Inputs for a language's toolchain and project commands are documented by each library.
+Ruby and Swift have no `config` input. `runs-on`, `container` and `system-setup-command` are inputs of the reusable workflow only. Inputs for a language's toolchain and project commands are documented by each library.
 
 ### Setup Commands
 
