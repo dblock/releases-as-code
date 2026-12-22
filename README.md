@@ -1,6 +1,6 @@
 # Releases as Code
 
-Shared conventions for the libraries that implement [Releases as Code](https://code.dblock.org/2026/11/12/releases-as-code.html).
+Shared design and conventions for the libraries that implement [Releases as Code](https://code.dblock.org/2026/11/12/releases-as-code.html).
 
 ## Libraries
 
@@ -16,9 +16,13 @@ Shared conventions for the libraries that implement [Releases as Code](https://c
 - [nuget-package-release](https://github.com/dblock/nuget-package-release) (.NET)
 - [swift-package-release](https://github.com/dblock/swift-package-release) (Swift)
 
+## Design
+
+See [DESIGN](DESIGN.md) for the design that all the libraries share.
+
 ## Features
 
-See [FEATURES](FEATURES.md) for how shared features behave and which library has which.
+See [FEATURES](FEATURES.md) for which library has which feature.
 
 ## Conventions
 

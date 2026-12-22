@@ -4,12 +4,7 @@ What each library does, and which has which feature. The map reflects each defau
 
 ## Shared Behavior
 
-A library that has one of these features behaves this way.
-
-- A release is a prerelease because its version is one, such as `1.2.0-rc.1`, written the way its registry expects.
-- The version `next` selects a channel build.
-- Attestations are a list of kinds, such as `build-provenance`.
-- Publishing container images never replaces a version tag, never moves `latest` or `major.minor` to an older version, and sends registry credentials only to the registry and its HTTPS token service.
+See [DESIGN](DESIGN.md) for how a library that has one of these features behaves.
 
 ## Feature Map
 

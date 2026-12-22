@@ -4,8 +4,11 @@ These rules apply to every library listed in the [README](README.md#libraries). 
 
 ## Design Rules
 
-- Public parameters take values that say what they mean, not true/false switches. This covers workflow and action inputs, configuration keys, command line flags and documented outputs. `dry-run` is the exception and stays a boolean. A boolean already released stays until a breaking release replaces it. Never add a new one.
-- Command names, workflow inputs and release order match across libraries, unless a language or registry requires a difference. Record the reason for it in that library's design document.
+[DESIGN](DESIGN.md) is the design that the libraries share. Follow it, including its rules for [public parameters](DESIGN.md#public-parameters).
+
+- A change to common behavior updates [DESIGN](DESIGN.md). Offer a PR here along with it.
+- A library's documents say how to use it and where it differs from the common design, with the reason. They link to [DESIGN](DESIGN.md) for common behavior instead of repeating it.
+- A library does not describe itself by reference to another library, such as "like ruby-gem-release". Link to the common design instead.
 
 ## Feature Parity
 
@@ -19,7 +22,7 @@ When you add, change or remove a feature, or fix a bug the others may share:
 
 ## Feature Map
 
-[FEATURES](FEATURES.md) describes how shared features behave and maps which library has which. Read it before changing a feature. A change that adds, changes or removes a feature in any library is not finished until the map is updated, so offer a PR here along with it. Add a row for a new feature, with a value for every library. Mark a merged but unreleased feature as unreleased, and remove the mark when it ships.
+[FEATURES](FEATURES.md) maps which library has which feature. Read it before changing a feature. A change that adds, changes or removes a feature in any library is not finished until the map is updated, so offer a PR here along with it. Add a row for a new feature, with a value for every library. Mark a merged but unreleased feature as unreleased, and remove the mark when it ships.
 
 ## Blog Post
 
