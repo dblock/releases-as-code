@@ -65,7 +65,7 @@ A release runs these steps in order. A failed step stops the later ones.
 13. [Verify](#verification) what was released.
 14. Run the success callbacks.
 
-Validation runs on the edited files. When it fails, .NET and Swift restore the files they changed, and npm, Ruby and Rust leave the edits in the checkout. In Ruby, `validate-command` runs before any edit, and `test-command` tests the edited files.
+Validation runs on the edited files. A failure before the release commit restores them. New files and other changes stay in the checkout and are listed. npm also keeps a release file that changed after preparation. Ruby restores what `release:prepare` edited, so a custom `prepare-command` that does not run it restores nothing. A custom Rust provider restores nothing unless it implements it. Swift also removes its tag and release commit when a failure comes before the push.
 
 A stable release publishes to the registry before it pushes, so a rejected version is never tagged on the remote. A failure between the two leaves a published version without a tag, which the preserved artifacts and a rerun recover. A [channel build](#prerelease-channels) pushes its tag first. Swift has no registry to upload to, so its tag is the publication. It attests before it creates the tag, and publishes containers after the next version and verification.
 
@@ -75,7 +75,7 @@ The version file or manifest holds the version of the next release. An explicit 
 
 Swift has no version file. Its version comes from the argument or the changelog heading, and `major`, `minor` and `patch` bump the latest final release.
 
-The version is valid for its registry and written the way the registry expects. Build metadata is rejected. A new version is higher than every release tagged on the current branch's history, so a maintenance branch can release an older line. A rerun of the same release is allowed. A channel build is compared with stable releases only. Ruby, Rust and Swift also compare it with prereleases, and .NET only refuses one whose stable version is already tagged. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
+The version is valid for its registry and written the way the registry expects. Build metadata is rejected. A new version is higher than every release tagged on the current branch's history, so a maintenance branch can release an older line. A rerun of the same release is allowed. A channel build is compared only with the stable releases on its branch, up to the tip, so a prerelease does not block it. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
 
 The date is captured once, in the configured time zone, which defaults to `UTC`.
 
@@ -144,6 +144,7 @@ A channel publishes a build of every tested commit, such as `1.3.0-next.14`, wit
 - The GitHub Release is a prerelease and never the latest.
 - The destinations default to GitHub alone, because registry versions are permanent.
 - The tested commit is in the history of a release branch and may be behind its tip.
+- After CI, npm, Rust and Swift build for the branch that CI ran on. .NET uses the first release branch that has the commit, the default branch first. Ruby builds only the default branch after CI.
 - A rerun on a commit that already has a build finishes that build.
 - Builds of a channel run one at a time.
 
