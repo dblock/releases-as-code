@@ -25,6 +25,10 @@ When you add, change or remove a feature, or fix a bug the others may share:
 
 The post is `_posts/2026/2026-11-12-releases-as-code.markdown` in [dblock/code.dblock.org](https://github.com/dblock/code.dblock.org). If a change makes it wrong or incomplete, such as its examples, what a library lacks, or how they differ, tell the user and offer to update it. Describe only released features.
 
+## README Layout
+
+Every library's README has these parts in this order: logo, title, badges, a bold one-line tagline, what the library does, links to the others, then `Installation`, `Usage`, `Extending the Workflow`, `Documentation`, `Contributing` and `License`. Leave out a section that does not apply. `Configuration` follows `Usage` where a library has it. When you change this layout in one library, change it in all of them.
+
 ## README Links
 
 Each library's README links to all the others, to this repository and to the post. When a library is added or renamed, update the list in this repository, the README in every library, and the post.
