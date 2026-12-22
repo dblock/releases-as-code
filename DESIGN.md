@@ -52,7 +52,7 @@ A release runs these steps in order. A failed step stops the later ones.
 
 1. Capture the source commit, version and date once. The checkout is clean, and at the tip of a [release branch](#release-branches) on the remote.
 2. Run [preflight](#preflight).
-3. Set the version, references and changelog, and run the project's validation commands. .NET validates before it edits, so it tests the source as committed.
+3. Set the version, references and changelog, and run the project's validation commands.
 4. Commit only the files the release changed.
 5. [Download](#downloads) other files. Build the packages and assets once, and check them.
 6. Create the tag locally. Check the container registries first.
@@ -138,7 +138,7 @@ A channel publishes a build of every tested commit, such as `1.3.0-next.14`, wit
 - The version is `<next version>-<channel>.<n>`, so a build sorts before the release it previews. Ruby publishes the gem as `1.3.0.pre.next.14`.
 - `<n>` is one more than the highest tag of this channel and base version on the remote, starting at 1. Numbers are never reused.
 - The version change is committed on no branch, and only the tag is pushed. No branch, changelog or next version changes.
-- The tag is pushed before publishing to a registry, because the tag reserves the number. Ruby publishes the gem first.
+- The tag is pushed before publishing to a registry, because the tag reserves the number.
 - The GitHub Release is a prerelease and never the latest.
 - The destinations default to GitHub alone, because registry versions are permanent.
 - The tested commit is in the history of a release branch and may be behind its tip. npm and .NET build channels from the default branch only.
