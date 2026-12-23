@@ -2,6 +2,8 @@
 
 Shared design and conventions for the libraries that implement [Releases as Code](https://code.dblock.org/2026/11/12/releases-as-code.html).
 
+https://github.com/user-attachments/assets/c3949aea-8c57-4a9c-8209-500d6f5660d4
+
 ## Libraries
 
 <a href="https://github.com/dblock/npm-package-release"><img src="assets/npm-package-release.png" alt="npm-package-release logo" width="100" height="100"></a>
