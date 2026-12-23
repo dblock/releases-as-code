@@ -2,7 +2,9 @@
 
 Shared design and conventions for the libraries that implement [Releases as Code](https://code.dblock.org/2026/11/12/releases-as-code.html).
 
-https://github.com/user-attachments/assets/c3949aea-8c57-4a9c-8209-500d6f5660d4
+<a href="video/releases-as-code.mp4"><img src="video/poster.jpg" alt="Play the Releases as Code video" width="540"></a>
+
+[▶ Watch the Video](video/releases-as-code.mp4) (27 seconds, with sound)
 
 ## Libraries
 

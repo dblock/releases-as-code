@@ -1,0 +1,13 @@
+{
+  "name": "releases-as-code-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "voice": "node voice.mjs",
+    "preview": "node build.mjs preview",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
