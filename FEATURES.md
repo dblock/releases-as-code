@@ -1,6 +1,6 @@
 # Features
 
-What each library does, and which has which feature. The map reflects each default branch on 2026-12-22.
+What each library does, and which has which feature. The map reflects each default branch on 2026-12-24, and the features agreed for all libraries.
 
 ## Shared Behavior
 
@@ -8,7 +8,7 @@ See [DESIGN](DESIGN.md) for how a library that has one of these features behaves
 
 ## Feature Map
 
-Numbers refer to the [notes](#notes).
+Unreleased means agreed or merged, but not yet in a release. Numbers refer to the [notes](#notes).
 
 | Feature | npm | Ruby | Rust | .NET | Swift |
 |---|---|---|---|---|---|
@@ -42,6 +42,8 @@ Numbers refer to the [notes](#notes).
 | Downloads Before Packaging | Yes | Yes | Yes | Yes | Yes |
 | Container Image Publishing | Yes | Yes | Yes | Yes | Yes |
 | Build Provenance Attestations | Yes | Yes | Yes | Yes | Yes |
+| SBOM Release Asset and Attestations | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
+| Container Image Attestations | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
 | Floating Git Tags (`v1`, `v1.2`) | Yes | Yes | Yes | Yes | Yes |
 | Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |
 | Time Zone | Yes | Yes | Yes | Yes | Yes |
