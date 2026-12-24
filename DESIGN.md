@@ -56,7 +56,7 @@ A release runs these steps in order. A failed step stops the later ones.
 4. Commit only the files the release changed.
 5. [Download](#downloads) other files. Build the packages and assets once, and check them.
 6. Create the tag locally. Check the container registries first.
-7. [Preserve the artifacts](#preservation) and [attest](#attestations) them.
+7. [Preserve the artifacts](#preservation), and [attest](#attestations) them and the images.
 8. Publish to the registry.
 9. Push the commit and tag together.
 10. Create the [GitHub Release](#github-releases) and attach the assets.
@@ -170,6 +170,15 @@ A release may attach files that the project builds. Three settings work together
 
 Package archives attached to a GitHub Release may be replaced when the registry is the record of their contents.
 
+### SBOM
+
+A release may have one software bill of materials (SBOM), named by the `sbom` key. It describes the packages, images and other assets of the release. The project builds it, with a hook, the package command or an earlier job. A library never generates one.
+
+- It is SPDX 2 JSON, or CycloneDX JSON with a `serialNumber`, of at most 16 MiB. These are the limits of GitHub's attestations. A file that is missing, larger or in another format stops the release before anything is published. A channel build that publishes no files needs no SBOM and attaches none.
+- It is a release asset, attached to the GitHub Release with or without an [attestation](#attestations). It is attached once when an asset glob also selects it. A release with an inventory lists it there. The `sbom` key needs the GitHub destination. Without that destination, the release stops before it changes anything.
+- Like any asset, a rebuilt SBOM with other bytes stops a rerun once the first is attached. So the project builds it with a fixed serial number and `SOURCE_DATE_EPOCH`, or [downloads](#downloads) one that an earlier job built.
+- When an image has a base with operating system packages, the SBOM must list those too. A library cannot tell that they are missing, so its documentation says so.
+
 ### Downloads
 
 A release may include files that other jobs, earlier releases or the web provide. The sources are artifacts of the current workflow run, assets of releases of the same repository, and HTTPS URLs pinned by SHA-256. A release never searches other runs or picks the latest build, and never downloads its own recovery artifacts.
@@ -210,7 +219,7 @@ A channel checks only what it pushes and publishes. Preflight cannot prove that 
 
 ## Dry Run
 
-The `dry-run` input, `false` by default, rehearses a release in the same job, environment and permissions. It runs preflight, then prepares the release up to publication, including validation, packaging, downloads and asset checks. It uploads what it built.
+The `dry-run` input, `false` by default, rehearses a release in the same job, environment and permissions. It runs preflight, then prepares the release up to publication, including validation, packaging, downloads, asset checks and the [SBOM](#sbom). It uploads what it built.
 
 It never pushes, publishes, attests, creates a GitHub Release or runs success callbacks. Its commits and tags are discarded with the runner. Project commands and hooks run as in a release, so they must not publish.
 
@@ -225,6 +234,14 @@ Verification checks the released version and the preserved bytes, never the curr
 Lookups are retried a bounded number of times, and only while a version is absent. A version that is still not visible is reported as `not-visible`, or as a warning in Ruby, not as a failed release, and nothing is published again. Authentication, transport and checksum errors fail.
 
 `verify` is read-only.
+
+With `--attestations`, `verify` also requires an attestation of each kind it names, for every published file and image. An image is checked by the digest that its version tag has in the registry, which must be the digest of the preserved image. A private image needs a registry login. A missing attestation fails, and the error names the file or image. An older release that published images without attesting them fails too. For `sbom`, the attestation must be in the format of the release's SBOM. The contents are not compared.
+
+A library that verifies one package at a time, such as Rust, checks the files of that package. When only `build-provenance` is named, it may leave out the SBOM file, so that a package can be checked without it.
+
+The [signer](#signers) must be a workflow of the project's repository or the library's `release.yml`. A shared workflow in any other repository is refused, even when it runs the library's composite action.
+
+Ruby and Swift document the `gh attestation verify` commands instead. Swift also checks each attestation during the release, before the tag, with an image's computed digest. There the caller names the repository that signed, and any workflow in it is trusted.
 
 ## Publishing and Credentials
 
@@ -283,7 +300,26 @@ A release may push images that the project built to OCI registries. The images a
 
 ## Attestations
 
-`attestations` is a list of kinds. The only kind is `build-provenance`, and it is empty by default, so it needs no new permission until asked for. Every published file is attested, including release assets and their inventory, before publication. A failed attestation publishes nothing. Each attempt signs a new attestation.
+`attestations` is a list of kinds. It is empty by default, so it needs no new permission until asked for.
+
+| Kind | What It Signs |
+| --- | --- |
+| `build-provenance` | The workflow that released the files and images, and the commit it ran on |
+| `sbom` | The release's [SBOM](#sbom), for the same files and images |
+
+The kinds are independent, so `sbom` alone signs no provenance. Asking for `sbom` without an `sbom` key in the configuration stops the release before it changes anything.
+
+Every published file is attested, including release assets and their inventory. So is every [container image](#container-images) the release publishes, by the digest it will have in the registry. That is the digest of the index, so the manifest of a single platform has no attestation of its own. Images need no setting of their own.
+
+Everything is attested before anything is published or pushed, so a failed attestation publishes nothing. Each attempt signs a new attestation. Attestations are stored on GitHub, not in a container registry.
+
+An attestation matches the exact bytes that the release prepared. nuget.org adds a signature to every package, so a `.nupkg` downloaded from there does not match. The one attached to the GitHub Release is not changed this way.
+
+Provenance names the workflow that released a file. When another job built the file, it does not say how that job built it.
+
+### Signers
+
+The reusable workflow signs as the library's `release.yml`, and the composite action as the workflow that runs it. That workflow may be a shared one in another repository. Either way, the attestation belongs to the repository where the release ran.
 
 ## Hooks and Callbacks
 
@@ -310,6 +346,7 @@ The main keys are below, and [Names](design/names.md#configuration-files) lists 
 | `branches` | The default branch |
 | `floating-tags` | None |
 | `version-references`, `release-references` | None |
+| `sbom` | None |
 | `timezone` | `UTC` |
 
 `rgr.json` has no `timezone` key, so set it with the workflow input. A library documents its other keys.

@@ -22,7 +22,7 @@ When you add, change or remove a feature, or fix a bug the others may share:
 
 ## Feature Map
 
-[FEATURES](FEATURES.md) maps which library has which feature. Read it before changing a feature. A change that adds, changes or removes a feature in any library is not finished until the map is updated, so offer a PR here along with it. Add a row for a new feature, with a value for every library. Mark a merged but unreleased feature as unreleased, and remove the mark when it ships.
+[FEATURES](FEATURES.md) maps which library has which feature. Read it before changing a feature. A change that adds, changes or removes a feature in any library is not finished until the map is updated, so offer a PR here along with it. Add a row for a new feature, with a value for every library. Mark a feature that is agreed or merged but not released as unreleased, and remove the mark when it ships.
 
 ## Blog Post
 

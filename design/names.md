@@ -44,7 +44,7 @@ The commands are `prepare`, `release`, `preflight`, `verify`, `reserve`, `trust`
 | `--root` | The directory that holds the package |
 | `--config` | The configuration file |
 | `--artifact-directory` | Where the preserved artifacts are |
-| `--attestations` | The attestation kinds |
+| `--attestations` | The attestation kinds, `build-provenance` and `sbom` |
 | `--phase` | The part of a release to run, such as `preflight` |
 | `--dry-run` | Change nothing |
 | `--name`, `--license` | The package to reserve, and its license |
@@ -72,6 +72,7 @@ The files are `npr.config.js`, `rgr.json`, `rcr.toml`, `npr.json` and `spr.json`
 | `package-command`, `artifact-check-command`, `success-command`, `failure-command` | |
 | `runner` | The command that runs the release with the project's hooks |
 | `assets` | |
+| `sbom` | The path of the SBOM file |
 | `download` | `artifact`, or `release` and `asset`, or `url`, `sha256` and `name`, each with `into` |
 | `containers` | `registry`, `repository`, `images`, `auth` (`github-token` or `variables`), `username-variable`, `token-variable` |
 | `timezone` | |
