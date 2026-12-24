@@ -256,7 +256,9 @@ Lookups are retried a bounded number of times, and only while a version is absen
 
 `verify` is read-only.
 
-With `--attestations`, `verify` also requires an attestation of each kind it names, for every published file and image. An image is checked by the digest that its version tag has in the registry, which must be the digest of the preserved image. A private image needs a registry login. A missing attestation fails, and the error names the file or image. An older release that published images without attesting them fails too. For `sbom`, the attestation must be in the format of the release's SBOM. The contents are not compared.
+With `--attestations`, `verify` also requires an attestation of each kind it names, for every published file and image. An image is checked by the digest that its version tag has in the registry, which must be the digest of the preserved image. `verify` asks the container registry only for read access, so a public image needs no login and a private one does. A release still asks it for push access before it publishes anything. A missing attestation fails, and the error names the file or image. An older release that published images without attesting them fails too.
+
+For `sbom`, the attestation must be in the format of the release's SBOM and have the same contents, so that an SBOM of another release does not pass. One matching attestation is enough, because a rerun can leave another SBOM signed for the same file. The comparison is of JSON values and not bytes, because signing rewrites the JSON. For example, `10.0` becomes `10`.
 
 A library that verifies one package at a time, such as Rust, checks the files of that package. When only `build-provenance` is named, it may leave out the SBOM file, so that a package can be checked without it.
 
