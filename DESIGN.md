@@ -172,12 +172,33 @@ Package archives attached to a GitHub Release may be replaced when the registry 
 
 ### SBOM
 
-A release may have one software bill of materials (SBOM), named by the `sbom` key. It describes the packages, images and other assets of the release. The project builds it, with a hook, the package command or an earlier job. A library never generates one.
+A release may have one software bill of materials (SBOM), named by the `sbom` key. It describes the packages, images and other assets of the release. The key is a path, or an object that asks the library to [generate](#generated-sbom) the SBOM. The project builds the file at a path, with a hook, the package command or an earlier job, and the library never edits it.
 
 - It is SPDX 2 JSON, or CycloneDX JSON with a `serialNumber`, of at most 16 MiB. These are the limits of GitHub's attestations. A file that is missing, larger or in another format stops the release before anything is published. A channel build that publishes no files needs no SBOM and attaches none.
 - It is a release asset, attached to the GitHub Release with or without an [attestation](#attestations). It is attached once when an asset glob also selects it. A release with an inventory lists it there. The `sbom` key needs the GitHub destination. Without that destination, the release stops before it changes anything.
-- Like any asset, a rebuilt SBOM with other bytes stops a rerun once the first is attached. So the project builds it with a fixed serial number and `SOURCE_DATE_EPOCH`, or [downloads](#downloads) one that an earlier job built.
+- Like any asset, a rebuilt SBOM with other bytes stops a rerun once the first is attached. So a project that builds its own uses a fixed serial number and `SOURCE_DATE_EPOCH`, or [downloads](#downloads) one that an earlier job built.
 - When an image has a base with operating system packages, the SBOM must list those too. A library cannot tell that they are missing, so its documentation says so.
+
+#### Generated SBOM
+
+`{ generate = "cyclonedx" }`, in the syntax of the configuration file, is all that a project needs to publish an SBOM of its package. The library runs an existing generator of its ecosystem, so the project scripts nothing. Swift also needs `assets`, and a runner with Swift 6.4 or later, which `macos-26` does not have.
+
+| Library | Generator | Versions Come From |
+| --- | --- | --- |
+| npm | `npm sbom` | `package-lock.json` |
+| Ruby | `bundler-sbom`, a dependency of the library | `Gemfile.lock` |
+| Rust | `cargo-cyclonedx`, built into the library | `Cargo.lock` |
+| .NET | The `CycloneDX` tool, which npr installs in a temporary directory | The NuGet restore |
+| Swift | `swift package generate-sbom`, from Swift 6.4 | `Package.resolved` |
+
+- A generator that is a dependency or that the library installs has an exact version. One that comes with the ecosystem's own tools has theirs. When the generator is missing, or a lockfile that the table names is not in the checkout, the release stops before anything is published and says what to do. The lockfile need not be committed, because the release job may write it.
+- The document is CycloneDX JSON, and its CycloneDX version depends on the generator. `cyclonedx` is the only format. Its asset is always `sbom.cdx.json`, because a release has one SBOM. Another asset with that name stops the release.
+- The main component is the released package, with its name, release version and package URL. In a release of several packages it is the main package of the configuration, or the first one listed, and not the first one published. The others are components.
+- It lists the direct and indirect dependencies of the package, at the versions that the release resolved. Someone who installs the package may get other versions that its ranges allow, and the documentation says so. It leaves out dependencies used only for development or tests, and packages of the repository that the released ones do not depend on. It keeps those needed to build the package on a user's machine, such as Rust build dependencies. A generator may also list optional dependencies.
+- The same commit, lockfile and generator give the same bytes. The library replaces what the generator takes from the clock, chance or the machine. The time is `SOURCE_DATE_EPOCH`, the serial number is a UUID computed from the rest of the document, and there are no local paths. Without a committed lockfile a rerun may find newer dependencies, and an update of the runner may change the generator. The bytes then differ, and the rerun stops as for any other asset. So the documentation recommends committing the lockfile.
+- The SBOM is public, so the library removes user names, passwords and tokens from the URLs of dependencies. Error messages leave them out too.
+- Generating leaves the checkout unchanged. There is no separate command for it.
+- It describes only packages. A release that also publishes images or its own assets needs the path of an SBOM that covers them, and asking to generate one is an error. So is a release that publishes no package. The configuration decides this before the release changes anything, also for a prerelease that publishes no image. Swift differs, because its release files are normally built from the package. There it is an error only with images, and the documentation says that the SBOM lists only Swift packages and not what other files contain.
 
 ### Downloads
 
