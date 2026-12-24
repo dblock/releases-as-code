@@ -43,6 +43,7 @@ Unreleased means agreed or merged, but not yet in a release. Numbers refer to th
 | Container Image Publishing | Yes | Yes | Yes | Yes | Yes |
 | Build Provenance Attestations | Yes | Yes | Yes | Yes | Yes |
 | SBOM Release Asset and Attestations | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
+| Generated SBOM | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
 | Container Image Attestations | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
 | Floating Git Tags (`v1`, `v1.2`) | Yes | Yes | Yes | Yes | Yes |
 | Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |

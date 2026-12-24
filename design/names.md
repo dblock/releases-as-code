@@ -72,7 +72,7 @@ The files are `npr.config.js`, `rgr.json`, `rcr.toml`, `npr.json` and `spr.json`
 | `package-command`, `artifact-check-command`, `success-command`, `failure-command` | |
 | `runner` | The command that runs the release with the project's hooks |
 | `assets` | |
-| `sbom` | The path of the SBOM file |
+| `sbom` | The path of the SBOM file, or `{ generate = "cyclonedx" }` |
 | `download` | `artifact`, or `release` and `asset`, or `url`, `sha256` and `name`, each with `into` |
 | `containers` | `registry`, `repository`, `images`, `auth` (`github-token` or `variables`), `username-variable`, `token-variable` |
 | `timezone` | |
