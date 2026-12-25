@@ -177,7 +177,7 @@ A release may have one software bill of materials (SBOM), named by the `sbom` ke
 - It is SPDX 2 JSON, or CycloneDX JSON with a `serialNumber`, of at most 16 MiB. These are the limits of GitHub's attestations. A file that is missing, larger or in another format stops the release before anything is published. A channel build that publishes no files needs no SBOM and attaches none.
 - It is a release asset, attached to the GitHub Release with or without an [attestation](#attestations). It is attached once when an asset glob also selects it. A release with an inventory lists it there. The `sbom` key needs the GitHub destination. Without that destination, the release stops before it changes anything.
 - Like any asset, a rebuilt SBOM with other bytes stops a rerun once the first is attached. So a project that builds its own uses a fixed serial number and `SOURCE_DATE_EPOCH`, or [downloads](#downloads) one that an earlier job built.
-- When an image has a base with operating system packages, the SBOM must list those too. A library cannot tell that they are missing, so its documentation says so.
+- When an image has a base with operating system packages, the SBOM must list those too. A library cannot tell that they are missing from an SBOM that the project builds, so its documentation says so.
 
 #### Generated SBOM
 
@@ -193,12 +193,16 @@ A release may have one software bill of materials (SBOM), named by the `sbom` ke
 
 - A generator that is a dependency or that the library installs has an exact version. One that comes with the ecosystem's own tools has theirs. When the generator is missing, or a lockfile that the table names is not in the checkout, the release stops before anything is published and says what to do. The lockfile need not be committed, because the release job may write it.
 - The document is CycloneDX JSON, and its CycloneDX version depends on the generator. `cyclonedx` is the only format. Its asset is always `sbom.cdx.json`, because a release has one SBOM. Another asset with that name stops the release.
-- The main component is the released package, with its name, release version and package URL. In a release of several packages it is the main package of the configuration, or the first one listed, and not the first one published. The others are components.
+- The main component is the released package, with its name, release version and, if it is published to a registry, package URL. In a release of several packages it is the main package of the configuration, or the first one listed, and not the first one published. The others are components.
+- A package URL names a package in a registry. So a package of the repository that is never published there, such as a Rust crate with `publish = false`, has a name and version but no package URL. Otherwise a scanner could match another package with that name.
 - It lists the direct and indirect dependencies of the package, at the versions that the release resolved. Someone who installs the package may get other versions that its ranges allow, and the documentation says so. It leaves out dependencies used only for development or tests, and packages of the repository that the released ones do not depend on. It keeps those needed to build the package on a user's machine, such as Rust build dependencies. A generator may also list optional dependencies.
 - The same commit, lockfile and generator give the same bytes. The library replaces what the generator takes from the clock, chance or the machine. The time is `SOURCE_DATE_EPOCH`, the serial number is a UUID computed from the rest of the document, and there are no local paths. Without a committed lockfile a rerun may find newer dependencies, and an update of the runner may change the generator. The bytes then differ, and the rerun stops as for any other asset. So the documentation recommends committing the lockfile.
 - The SBOM is public, so the library removes user names, passwords and tokens from the URLs of dependencies. Error messages leave them out too.
 - Generating leaves the checkout unchanged. There is no separate command for it.
-- It describes only packages. A release that also publishes images or its own assets needs the path of an SBOM that covers them, and asking to generate one is an error. So is a release that publishes no package. The configuration decides this before the release changes anything, also for a prerelease that publishes no image. Swift differs, because its release files are normally built from the package. There it is an error only with images, and the documentation says that the SBOM lists only Swift packages and not what other files contain.
+- For a release with images, the library lists each image in the same document, and the operating system packages that it reads from the apk or dpkg database in the image files. It needs no scanner and no Docker. An operating system whose packages it cannot read stops the release, because a partial list looks complete. A `FROM scratch` image is listed without packages.
+- For a release of its own assets, it lists the package that the configuration names and its dependencies.
+- `include` lists CycloneDX files of the project, for what the library cannot find itself, such as npm packages that a `Dockerfile` copies into an image. The library adds their components and dependencies, and puts the file name in front of each reference, so files cannot conflict. It leaves out their metadata and annotations, which change with each run of a tool. A file with anything else that it would have to leave out stops the release before anything is published.
+- A library without support for images or its own assets makes asking for such an SBOM an error, before the release changes anything. That project needs the path of an SBOM that it builds. Swift differs, because its release files are normally built from the package. There it is an error only with images, and the documentation says that the SBOM lists only Swift packages and not what other files contain.
 
 ### Downloads
 
@@ -317,7 +321,7 @@ A release may push images that the project built to OCI registries. The images a
 - A stable version is tagged `X.Y.Z`, `X.Y` and `latest`. A prerelease or channel build takes no tags and publishes no image.
 - A version tag is never replaced. It is reused when it holds the same image, and stops the release when it holds another.
 - `X.Y` and `latest` never move to an older version.
-- The GitHub token goes only to `ghcr.io`. Every other registry takes its login from named environment variables.
+- The GitHub token goes only to `ghcr.io`. Every other registry takes its login from named environment variables. When one is not set, the release stops before it publishes anything and names the variable. Verification needs no login for a public image.
 - Credentials go only to the registry and its HTTPS token service. Redirects are not followed and requests are not retried.
 - Registries are independent. Each is tried, and every failure is reported. A rerun writes only what a registry lacks, which needs the same image bytes.
 
