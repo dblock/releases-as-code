@@ -95,7 +95,11 @@ A channel build has no next development version.
 
 ### Version and Release References
 
-A reference is a file and a pattern that captures a version. A release replaces what the pattern captures, in every match. A file or pattern that matches nothing stops the release.
+A reference is a file and a pattern that captures a version. A release replaces what the pattern captures, in every match. A file that does not exist, or a pattern that matches nothing in it, stops the release.
+
+The file may be a [glob](#file-globs), because many files can hold the same version. A glob changes every matching file that has a match of the pattern. It skips the others, such as a manifest without a version or a file that is not text. When none of the files has a match, the release stops. The output of a release and of a dry run names the files that a glob changed and the ones it skipped. All files are checked before the first one is written.
+
+The changelog and upgrade guides name old versions, so choose a glob and a pattern that leave them alone. A reference whose pattern matches in a file in `.github/workflows` stops the release before publication, because the token of a workflow cannot push a change to it. This includes a file that has the released version already, because the next development version would change it after publication.
 
 Version references hold the version of the package itself. They follow the release version, then the next development version. Release references point at what users can install, such as an install command in a README. They are set to stable releases only.
 
@@ -156,13 +160,13 @@ The packages are built once, checked, and published exactly as checked. Publicat
 
 Builds are reproducible where the tools allow it, with every build and package command getting `SOURCE_DATE_EPOCH`, set to the time of the source commit.
 
-Before publication, a release checks each package. Files that are not build output must match Git at the release commit, unless the project lists them as generated or downloaded. The exact archive is installed or exercised in a temporary consumer where the ecosystem allows it.
+Before publication, a release checks each package. Files that are not build output must match Git at the release commit, unless they were downloaded, or the project lists them as generated and Git does not track them. The exact archive is installed or exercised in a temporary consumer where the ecosystem allows it.
 
 ### Release Assets
 
 A release may attach files that the project builds. Three settings work together: the command that builds them, the globs that select them, and the command that checks them.
 
-- Each glob matches at least one regular file. Symbolic links, duplicate names and names GitHub would change are rejected.
+- The assets are selected by [globs](#file-globs). Duplicate names and names GitHub would change are rejected.
 - The files are copied unchanged, with an inventory `<name>-<version>.assets.json` that lists the version, the commit, and each file's name, size and SHA-256. The inventory is attached too.
 - The check command runs on the copies, not on the build output.
 - The commands leave the checkout unchanged.
@@ -377,6 +381,41 @@ The main keys are below, and [Names](design/names.md#configuration-files) lists 
 | `timezone` | `UTC` |
 
 `rgr.json` has no `timezone` key, so set it with the workflow input. A library documents its other keys.
+
+### File Globs
+
+A setting accepts a glob where one entry can sensibly mean several files:
+
+| Setting | What It Searches |
+| --- | --- |
+| `version-references`, `release-references` | Files that Git tracks, because the release commits them |
+| Release assets | Regular files on disk, because they are build output |
+| Container images | The names of the retained release assets, without the inventory and the SBOM |
+| Downloads | The names of workflow artifacts or release assets |
+| Generated files that a package contains | The paths in the package |
+| `include` of a [generated SBOM](#generated-sbom) | Regular files on disk |
+
+The helper that tests a release configuration also accepts globs for the files it copies.
+
+Every other path is literal, because a glob would have no clear meaning or would be unsafe:
+
+- It names exactly one file, such as the changelog, the manifest, the version file, the configuration or a finished SBOM.
+- It names where something is written, such as the directory of a download.
+- It names who or what is trusted, or which packages are released, such as the workflow file of a trusted publisher, a token file or a list of packages. A new file must not extend these by itself.
+
+A glob of generated files exempts files from a check, so it should be as narrow as possible. A file that Git tracks at the same path is compared with Git even when a glob matches it.
+
+The rules are the same for all of these settings:
+
+- `*` and `?` match within one path segment, and `**` as a whole segment matches any number of them. `[abc]`, `[a-z]`, `[!a]` and `{a,b}` work. There is no other syntax, so a leading `!` or `#` is an ordinary character.
+- Matching is case-sensitive, and wildcards match hidden files. Nothing in `.git` matches.
+- Paths are relative and separated by `/`. An absolute path, a `..` segment, a backslash and a malformed glob are errors. A glob is malformed when a `[` or `{` is not closed, or when `**` is not a whole segment.
+- An entry without glob characters is that exact name. An entry that equals an existing name with glob characters, such as `[id].md`, is that name too.
+- A glob that matches nothing stops the release. For generated files in a release of several packages, a match in one of them is enough.
+- A symbolic link that matches stops the release, also one that Git tracks, because its target may be outside the project. Links to directories are not followed.
+- The order of matches does not depend on the machine, and a file that matches twice counts once.
+
+A glob cannot tell that a file is missing, such as the image of one platform. List files by name when each one is required.
 
 ## Workflows
 

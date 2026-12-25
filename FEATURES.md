@@ -29,6 +29,7 @@ Unreleased means agreed or merged, but not yet in a release. Numbers refer to th
 | Next Development Version | Yes | Yes | Yes | Yes | Yes |
 | Disable Next Development Version | Yes | Yes | Yes | Yes | Yes |
 | Version References | Yes | Yes | Yes | Yes | Yes |
+| Globs in Version References | Yes | Yes | Unreleased | No | No |
 | Markdown Section Editing | Yes | Yes | Yes | Yes | Yes |
 | Lifecycle Hooks in Code | Yes | Yes | Yes | Yes | Yes |
 | Shell Command Hooks | Yes | Yes | Yes | Yes | Yes |
