@@ -1,6 +1,6 @@
 # Features
 
-What each library does, and which has which feature. The map reflects each default branch on 2026-12-24, and the features agreed for all libraries.
+What each library does, and which has which feature. The map reflects each default branch on 2026-12-25, and the features agreed for all libraries.
 
 ## Shared Behavior
 
@@ -42,9 +42,11 @@ Unreleased means agreed or merged, but not yet in a release. Numbers refer to th
 | Downloads Before Packaging | Yes | Yes | Yes | Yes | Yes |
 | Container Image Publishing | Yes | Yes | Yes | Yes | Yes |
 | Build Provenance Attestations | Yes | Yes | Yes | Yes | Yes |
-| SBOM Release Asset and Attestations | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
-| Generated SBOM | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
-| Container Image Attestations | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
+| SBOM Release Asset and Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
+| Generated SBOM | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
+| Generated SBOM of Container Images | No | No | Unreleased | No | No |
+| Own Files in a Generated SBOM | No | No | Unreleased | No | No |
+| Container Image Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Floating Git Tags (`v1`, `v1.2`) | Yes | Yes | Yes | Yes | Yes |
 | Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |
 | Time Zone | Yes | Yes | Yes | Yes | Yes |
