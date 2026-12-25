@@ -29,7 +29,7 @@ Unreleased means agreed or merged, but not yet in a release. Numbers refer to th
 | Next Development Version | Yes | Yes | Yes | Yes | Yes |
 | Disable Next Development Version | Yes | Yes | Yes | Yes | Yes |
 | Version References | Yes | Yes | Yes | Yes | Yes |
-| Globs in Version References | Yes | Yes | Unreleased | No | No |
+| Globs in Version References | Yes | Yes | Yes | Unreleased | Unreleased |
 | Markdown Section Editing | Yes | Yes | Yes | Yes | Yes |
 | Lifecycle Hooks in Code | Yes | Yes | Yes | Yes | Yes |
 | Shell Command Hooks | Yes | Yes | Yes | Yes | Yes |
@@ -45,8 +45,8 @@ Unreleased means agreed or merged, but not yet in a release. Numbers refer to th
 | Build Provenance Attestations | Yes | Yes | Yes | Yes | Yes |
 | SBOM Release Asset and Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Generated SBOM | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
-| Generated SBOM of Container Images | No | No | Unreleased | No | No |
-| Own Files in a Generated SBOM | No | No | Unreleased | No | No |
+| Generated SBOM of Container Images | No | No | Yes | No | No |
+| Own Files in a Generated SBOM | No | No | Yes | No | No |
 | Container Image Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Floating Git Tags (`v1`, `v1.2`) | Yes | Yes | Yes | Yes | Yes |
 | Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |

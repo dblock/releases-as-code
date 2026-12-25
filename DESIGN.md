@@ -405,6 +405,8 @@ Every other path is literal, because a glob would have no clear meaning or would
 
 A glob of generated files exempts files from a check, so it should be as narrow as possible. A file that Git tracks at the same path is compared with Git even when a glob matches it.
 
+A glob in a version or release reference does not match a tracked file that a hook deleted, or a file that a hook added or renamed without staging it. If such a new file holds a version, the hook must set it.
+
 The rules are the same for all of these settings:
 
 - `*` and `?` match within one path segment, and `**` as a whole segment matches any number of them. `[abc]`, `[a-z]`, `[!a]` and `{a,b}` work. There is no other syntax, so a leading `!` or `#` is an ordinary character.
