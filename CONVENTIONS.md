@@ -30,7 +30,56 @@ The post is `_posts/2026/2026-11-12-releases-as-code.markdown` in [dblock/code.d
 
 ## README Layout
 
-Every library's README has these parts in this order: logo, title, badges, a bold one-line tagline, what the library does, links to the others, then `Installation`, `Usage`, `Extending the Workflow`, `Documentation`, `Contributing` and `License`. Leave out a section that does not apply. `Configuration` follows `Usage` where a library has it. When you change this layout in one library, change it in all of them.
+Every library's README has these parts in this order: logo, title, badges, a bold one-line tagline, what the library does, links to the others, then `Installation`, `Usage`, `Features`, `Documentation`, `Contributing` and `License`. Leave out a section that does not apply. `Configuration` follows `Usage` where a library has it. When you change this layout in one library, change it in all of them.
+
+### Features Section
+
+`Features` shows what the library can do and where to read about it. Each feature is one list item: its name, linked to the section that explains it, and what it does. For example, with the library's own links:
+
+```markdown
+## Features
+
+- [Floating Tags](docs/configuration.md#floating-tags), such as `v1` and `v1.2`, follow the latest release.
+- [SBOMs](docs/configuration.md#sbom) list what is in a release. From 0.9.0, the library generates one or uses yours, and can [sign it](docs/actions.md#attest-an-sbom) for every published file and image.
+```
+
+Use these names, in this order, and leave out what the library does not have:
+
+1. Trusted Publishing
+2. Changelogs
+3. Dry Runs
+4. Recovery
+5. Several Packages per Release
+6. Version and Release References
+7. Markdown Section Editing
+8. Next Development Version
+9. Floating Tags
+10. Semantic Releases
+11. Maintenance Branches
+12. Prerelease Versions
+13. Prerelease Channels
+14. GitHub-Only Releases
+15. Release Assets
+16. Files Built Elsewhere
+17. Archive Checks
+18. Container Images
+19. Build Provenance
+20. SBOMs
+21. Verification
+22. Hooks and Project Commands
+23. Testing a Release
+24. Pinned Runners and Containers
+25. Custom Jobs
+
+Say crates, gems or packages, as the ecosystem does. `Trusted Publishing` also links to the setup of a new package. Put a feature that is not in this list after the closest one, and add it here when a second library has it.
+
+A line claims only what the linked section says. When a feature is not in the published version yet, the line names the first version that has it.
+
+### Documentation Section
+
+`Documentation` links to every page of the documentation. It has a line for SBOMs that links to how to configure or generate one, how to sign it, and how to verify it.
+
+A change that adds a feature, or a documentation page, updates the README in the same PR.
 
 ## README Links
 
