@@ -29,8 +29,8 @@ A name that only one library has is not listed. That library documents it.
 | `runs-on`, `container`, `system-setup-command` | Where the job runs and what it installs first |
 | `tool-repository`, `tool-ref` | Where the release tool is built from |
 | `setup-command`, `build-command`, `validate-command`, `prepare-command`, `prepare-artifacts-command`, `test-command`, `publish-command`, `bump-command`, `success-command`, `failure-command` | Project commands. Every input that takes a command ends in `-command`. |
-| `container-username`, `container-token`, `nuget-api-key` | Secrets |
-| `version`, `tag`, `verification` | Outputs |
+| `container-username`, `container-token`, `nuget-api-key`, `pull-request-token` | Secrets |
+| `version`, `tag`, `verification`, `pull-request` | Outputs. `pull-request` is the URL of the pull request that the release opened. |
 
 A toolchain input is named after its tool: `node-version`, `npm-version`, `ruby-version`, `dotnet-version` and Rust's `toolchain`, which is what `rust-toolchain.toml` calls it.
 
@@ -60,6 +60,7 @@ The files are `npr.config.js`, `rgr.json`, `rcr.toml`, `npr.json` and `spr.json`
 | `workflow` | `numeric`, `semantic` |
 | `changelog`, `placeholder` | |
 | `changelog-format` | `automatic`, `keep-a-changelog`, `intridea`, `github-release-notes`, `disabled` |
+| `branch-updates` | `push`, `pull-request` |
 | `next-version` | `patch`, `minor`, `major`, `disabled` or an exact version, as far as the library supports them |
 | `destinations` | `npm`, `rubygems`, `nuget`, `crates-io`, `swift-package-index`, `github`, `container` |
 | `channels` | Each has `destinations` and `keep` |
