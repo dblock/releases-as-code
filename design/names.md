@@ -21,7 +21,7 @@ A name that only one library has is not listed. That library documents it.
 | Name | Meaning |
 | --- | --- |
 | `release.yml` | The reusable workflow, which runs in the `release` environment |
-| `version` | An exact version or a channel. Swift also takes `major`, `minor` and `patch`. |
+| `version` | An exact version or a channel. Swift also takes `major`, `minor` and `patch`, except in a [tag-only release](../DESIGN.md#tag-only-releases). |
 | `config` | The configuration file |
 | `root` | The directory that holds the package |
 | `dry-run`, `attestations`, `timezone` | As described in the [design](../DESIGN.md) |
