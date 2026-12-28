@@ -213,7 +213,7 @@ Only a pull request from a branch of the same repository counts, never one from 
 
 ### Permissions
 
-The caller also grants `pull-requests: write`, and the repository allows GitHub Actions to create pull requests. The branch and the pull request are made with the `pull-request-token` secret, or with the job's token when there is none. GitHub holds the CI of a pull request made with the job's token until someone approves its runs. Project commands never see the secret.
+The caller also grants `pull-requests: write`, and the repository allows GitHub Actions to create pull requests. The tag, the branch and the pull request are made with the job's token, so they need no other secret. GitHub holds the CI of that pull request until someone approves its runs.
 
 ## Reviewed Releases
 
@@ -323,7 +323,7 @@ Preflight finds missing permissions before any edit, push or publication. It cha
 - The checkout and release branch.
 - Trusted publishing, by exchanging the job's OIDC token as publication does. The credential is masked and never used.
 - Push access, with `git push --dry-run`, which sends nothing.
-- With [pull requests](#releases-through-tags-and-pull-requests), that the pull request of the last release is merged, push access to the `release/` branch with the token that pushes it, instead of to the branch being released, and that no branch named `release` blocks it. Permission to create pull requests is checked where the token can read it, and otherwise only warned about.
+- With [pull requests](#releases-through-tags-and-pull-requests), that the pull request of the last release is merged, push access to the `release/` branch, instead of to the branch being released, and that no branch named `release` blocks it. Permission to create pull requests is checked where the token can read it, and otherwise only warned about.
 - Repository rulesets that would reject the branch, tag or floating tag pushes. A rule the token can bypass is fine. Classic branch protection needs admin access to read, so it only warns.
 - With containers, the tags of each registry repository.
 
