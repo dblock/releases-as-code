@@ -1,6 +1,6 @@
 # Features
 
-What each library does, and which has which feature. The map reflects each default branch on 2026-12-25, and the features agreed for all libraries.
+What each library does, and which has which feature. The map reflects each default branch on 2026-12-28, and the features agreed for all libraries.
 
 ## Shared Behavior
 
@@ -8,7 +8,15 @@ See [DESIGN](DESIGN.md) for how a library that has one of these features behaves
 
 ## Feature Map
 
-Unreleased means agreed or merged, but not yet in a release. Numbers refer to the [notes](#notes).
+| Status | What It Means |
+|---|---|
+| Yes | Released |
+| Unreleased | Merged, but not in a release yet |
+| Not Yet | Not implemented yet |
+| No | Not planned |
+| N/A | Does not apply to the language or registry |
+
+Numbers refer to the [notes](#notes).
 
 | Feature | npm | Ruby | Rust | .NET | Swift |
 |---|---|---|---|---|---|
@@ -28,9 +36,9 @@ Unreleased means agreed or merged, but not yet in a release. Numbers refer to th
 | Semantic Versioning From Commits | Yes | Yes | Yes | Yes | Yes |
 | Next Development Version | Yes | Yes | Yes | Yes | Yes |
 | Disable Next Development Version | Yes | Yes | Yes | Yes | Yes |
-| Releases Through Tags and Pull Requests | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
-| Tag-Only Releases | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
-| Releases From a Pushed Tag | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
+| Releases Through Tags and Pull Requests | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
+| Tag-Only Releases | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
+| Releases From a Pushed Tag | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
 | Version References | Yes | Yes | Yes | Yes | Yes |
 | Globs in Version References | Yes | Yes | Yes | Unreleased | Unreleased |
 | Markdown Section Editing | Yes | Yes | Yes | Yes | Yes |
@@ -48,8 +56,8 @@ Unreleased means agreed or merged, but not yet in a release. Numbers refer to th
 | Build Provenance Attestations | Yes | Yes | Yes | Yes | Yes |
 | SBOM Release Asset and Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Generated SBOM | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
-| Generated SBOM of Container Images | No | No | Yes | No | No |
-| Own Files in a Generated SBOM | No | No | Yes | No | No |
+| Generated SBOM of Container Images | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
+| Own Files in a Generated SBOM | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
 | Container Image Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Floating Git Tags (`v1`, `v1.2`) | Yes | Yes | Yes | Yes | Yes |
 | Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |
