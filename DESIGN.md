@@ -3,30 +3,30 @@
 This is the design that the [libraries](README.md#libraries) share. Each rule is stated once here. A library documents how to use it and where it differs, and links here for the rest. [FEATURES](FEATURES.md) says which library has which feature. A rule about a feature applies to the libraries that have it.
 
 - [Principles](#principles)
-- [Public Parameters](#public-parameters)
-- [Names](#names)
 - [Release Order](#release-order)
+- [Workflows](#workflows)
+- [Configuration](#configuration)
+- [Publishing and Credentials](#publishing-and-credentials)
 - [Versions](#versions)
 - [Changelogs](#changelogs)
-- [Semantic Releases](#semantic-releases)
+- [Dry Run](#dry-run)
+- [Preflight](#preflight)
+- [Recovery and Reruns](#recovery-and-reruns)
 - [Releases Through Tags and Pull Requests](#releases-through-tags-and-pull-requests)
 - [Releases From a Pushed Tag](#releases-from-a-pushed-tag)
-- [Reviewed Releases](#reviewed-releases)
-- [Prerelease Channels](#prerelease-channels)
-- [Artifacts](#artifacts)
-- [Recovery and Reruns](#recovery-and-reruns)
-- [Preflight](#preflight)
-- [Dry Run](#dry-run)
-- [Verification](#verification)
-- [Publishing and Credentials](#publishing-and-credentials)
+- [Semantic Releases](#semantic-releases)
 - [Git and Tags](#git-and-tags)
 - [GitHub Releases](#github-releases)
+- [Prerelease Channels](#prerelease-channels)
+- [Artifacts](#artifacts)
 - [Container Images](#container-images)
 - [Attestations](#attestations)
+- [Verification](#verification)
 - [Hooks and Callbacks](#hooks-and-callbacks)
-- [Configuration](#configuration)
-- [Workflows](#workflows)
+- [Reviewed Releases](#reviewed-releases)
 - [Security Invariants](#security-invariants)
+- [Names](#names)
+- [Public Parameters](#public-parameters)
 
 ## Principles
 
@@ -39,14 +39,6 @@ A release trusts what exists, not what was recorded. It reads the registry, the 
 Guessing is worse than failing. Unknown settings, ambiguous changelogs, patterns that match nothing and undeclared channel names stop the release before it changes anything.
 
 A library uses the tools and formats of its language and registry. It is not a general release service.
-
-## Public Parameters
-
-Public parameters take values that say what they mean, not true/false switches. This covers workflow and action inputs, configuration keys, command line flags and documented outputs. `dry-run` is the exception and stays a boolean. A boolean already released stays until a breaking release replaces it. Never add a new one.
-
-## Names
-
-Public names and release order match across libraries, unless a language or registry requires a difference. The library's design document records the reason. [Names](design/names.md) lists the commands, inputs, configuration keys, environment variables, hook steps and types, and how each is spelled. Ruby exposes its steps as Rake tasks. Ruby and Swift have no `verify` command, and Swift has no `prepare` command.
 
 ## Release Order
 
@@ -92,6 +84,106 @@ flowchart TD
 Validation runs on the edited files. The project's tests and lint have no time limit other than the job's. A failure before the release commit restores them. New files and other changes stay in the checkout and are listed. npm also keeps a release file that changed after preparation. Ruby restores what `release:prepare` edited, so a custom `prepare-command` that does not run it restores nothing. A custom Rust provider restores nothing unless it implements it. Swift also removes its tag and release commit when a failure comes before the push.
 
 A stable release publishes to the registry before it pushes, so a rejected version is never tagged on the remote. A failure between the two leaves a published version without a tag, which the preserved artifacts and a rerun recover. A [channel build](#prerelease-channels) pushes its tag first. Swift has no registry to upload to, so its tag is the publication. It attests before it creates the tag, and publishes containers after the next version and verification.
+
+## Workflows
+
+A library offers a reusable workflow, a composite action where the platform allows, and a command line. All run the same engine.
+
+The reusable workflow runs in the `release` environment, so required reviewers can gate publication. It declares no permissions of its own. The caller grants `contents: write` to push and release, `id-token: write` for trusted publishing, `actions: read` for artifacts, `attestations: write` for attestations, `packages: write` for `ghcr.io`, and `pull-requests: write` for [releases through pull requests](#releases-through-tags-and-pull-requests).
+
+A release is started by dispatching a release branch, or by [pushing a tag](#releases-from-a-pushed-tag). A channel build may also run from CI after a push to a release branch of the same repository, never from a fork or a pull request. Releases queue one at a time per repository, not per branch, and never cancel a running release. GitHub keeps only one pending run per queue, so a third dispatch replaces the waiting one. Channel builds after CI queue apart from releases.
+
+| Input | Default |
+| --- | --- |
+| `version` | Empty, the version in the repository, or of the [pushed tag](#releases-from-a-pushed-tag). A [tag-only release](#tag-only-releases) needs one, unless it is semantic. |
+| `dry-run` | `false` |
+| `attestations` | Empty |
+| `config` | The configuration file, where there is one |
+| `git-user-name`, `git-user-email` | The GitHub Actions bot |
+| `runs-on` | `ubuntu-latest`, or `macos-26` for Swift |
+| `container` | Empty |
+| `system-setup-command` | Empty |
+
+Ruby and Swift have no `config` input. `runs-on`, `container` and `system-setup-command` are inputs of the reusable workflow only. Inputs for a language's toolchain and project commands are documented by each library.
+
+### Setup Commands
+
+`system-setup-command` installs what a minimal container lacks. It is a JSON list of a program and its arguments, run first, before checkout, without the repository token, the action inputs or the `ACTIONS_*` variables. Ruby takes a shell command instead. It is trusted, since it can change later steps.
+
+## Configuration
+
+A release works with no configuration file where the ecosystem allows. Settings live in a file at the root of the repository: `npr.config.js`, `rgr.json` or the `Rakefile`, `rcr.toml`, `npr.json` or `spr.json`. Unknown keys, wrong types and repeated values are errors. Commands are lists of a program and its arguments, run without a shell.
+
+The main keys are below, and [Names](design/names.md#configuration-files) lists the rest. npm configures with JavaScript objects and writes them in camelCase.
+
+| Key | Default |
+| --- | --- |
+| `workflow` | `numeric`, the version file or argument, or only the argument when [`branch-updates`](#releases-through-tags-and-pull-requests) is `none`. `semantic` chooses the version from commits. |
+| `changelog` | `CHANGELOG.md` |
+| `changelog-format` | Detected |
+| `next-version` | `patch`, or `disabled` when [`branch-updates`](#releases-through-tags-and-pull-requests) is `none` |
+| `destinations` | The registry and `github` |
+| `channels` | None |
+| `branches` | The default branch |
+| `floating-tags` | None |
+| `version-references`, `release-references` | None |
+| `sbom` | None |
+| `timezone` | `UTC` |
+
+`rgr.json` has no `timezone` key, so set it with the workflow input. A library documents its other keys.
+
+### File Globs
+
+A setting accepts a glob where one entry can sensibly mean several files:
+
+| Setting | What It Searches |
+| --- | --- |
+| `version-references`, `release-references` | Files that Git tracks, because the release commits them |
+| Release assets | Regular files on disk, because they are build output |
+| Container images | The names of the retained release assets, without the inventory and the SBOM |
+| Downloads | The names of workflow artifacts or release assets |
+| Generated files that a package contains | The paths in the package |
+| `include` of a [generated SBOM](#generated-sbom) | Regular files on disk |
+
+The helper that tests a release configuration also accepts globs for the files it copies.
+
+Every other path is literal, because a glob would have no clear meaning or would be unsafe:
+
+- It names exactly one file, such as the changelog, the manifest, the version file, the configuration or a finished SBOM.
+- It names where something is written, such as the directory of a download.
+- It names who or what is trusted, or which packages are released, such as the workflow file of a trusted publisher, a token file or a list of packages. A new file must not extend these by itself.
+
+A glob of generated files exempts files from a check, so it should be as narrow as possible. A file that Git tracks at the same path is compared with Git even when a glob matches it.
+
+A glob in a version or release reference does not match a tracked file that a hook deleted, or a file that a hook added or renamed without staging it. If such a new file holds a version, the hook must set it.
+
+The rules are the same for all of these settings:
+
+- `*` and `?` match within one path segment, and `**` as a whole segment matches any number of them. `[abc]`, `[a-z]`, `[!a]` and `{a,b}` work. There is no other syntax, so a leading `!` or `#` is an ordinary character.
+- Matching is case-sensitive, and wildcards match hidden files. Nothing in `.git` matches.
+- Paths are relative and separated by `/`. An absolute path, a `..` segment, a backslash and a malformed glob are errors. A glob is malformed when a `[` or `{` is not closed, or when `**` is not a whole segment.
+- An entry without glob characters is that exact name. An entry that equals an existing name with glob characters, such as `[id].md`, is that name too.
+- A glob that matches nothing stops the release. For generated files in a release of several packages, a match in one of them is enough.
+- A symbolic link that matches stops the release, also one that Git tracks, because its target may be outside the project. Links to directories are not followed.
+- The order of matches does not depend on the machine, and a file that matches twice counts once.
+
+A glob cannot tell that a file is missing, such as the image of one platform. List files by name when each one is required.
+
+## Publishing and Credentials
+
+### Trusted Publishing
+
+Registries are published with trusted publishing: the job's OIDC token is exchanged for a short-lived registry credential just before publishing. The credential is masked. No long-lived registry secret is required. .NET accepts an API key as a fallback.
+
+The publisher trusts the workflow file that runs the publishing, and the `release` environment. Swift has no registry credential.
+
+A library that publishes to a second registry or destination keeps the same rules: publish only what was checked, and never replace what is there.
+
+### New Packages
+
+Where a registry cannot trust a publisher for a name that does not exist, `reserve` publishes an empty placeholder version `0.0.0` marked as not for use, `trust` adds the publisher, and `bootstrap` does both. They refuse an existing name, check their inputs before publishing, and run on a maintainer's machine with the maintainer's own login. npm and Rust need this.
+
+Where a registry can trust a publisher before the first release, or has no API to manage one, the first release creates the package. A library never publishes a placeholder only to hold a name.
 
 ## Versions
 
@@ -143,19 +235,50 @@ With the `github-release-notes` format, GitHub generates the notes from merged p
 
 The notes are generated once, before any edit. Notes without a pull request stop the release, even though GitHub adds a comparison link. The pull request of an [earlier release](#releases-through-tags-and-pull-requests) is left out of the notes and does not count. .NET channel builds accept them. The notes are kept in the annotated tag's message, and a rerun reads them from the tag instead of asking again. A release [from a pushed tag](#failures-and-reruns) keeps them in the GitHub Release instead.
 
-## Semantic Releases
+## Dry Run
 
-A semantic release is opt-in. It chooses the version from [Conventional Commits](https://www.conventionalcommits.org/) since the highest stable release that [belongs to the branch](#after-it-is-merged). A shallow clone fails.
+The `dry-run` input, `false` by default, rehearses a release in the same job, environment and permissions. It runs preflight, then prepares the release up to publication, including validation, packaging, downloads, asset checks and the [SBOM](#sbom). It uploads what it built.
 
-A breaking change selects a major version, even from `0.x`. A feature selects a minor version. A fix, a performance change or a revert selects a patch. A revert cancels its original. Without any of these, the release stops before any edit, unless a version is given.
+It never pushes, publishes, attests, opens a pull request, creates a GitHub Release or runs success callbacks. Its commits and tags are discarded with the runner. Project commands and hooks run as in a release, so they must not publish.
 
-The first release is `1.0.0`. An explicit version must be stable and higher than the previous release.
+Swift rehearses in a temporary Git worktree and uploads nothing.
 
-Semantic releases are stable and run from the default branch only. They reject prereleases and [maintenance branches](#release-branches), since commit history could select a version that belongs to another line.
+A dry run of a setup command only prints what the command would do.
 
-The version is decided once, and later steps reuse the decision. The notes are generated from the same commits. .NET takes only the version from the commits, and its notes from the changelog or GitHub.
+## Preflight
 
-The next development version after a semantic release is off by default.
+Preflight finds missing permissions before any edit, push or publication. It changes nothing and runs no project command. It checks:
+
+- The checkout and release branch.
+- Trusted publishing, by exchanging the job's OIDC token as publication does. The credential is masked and never used.
+- Push access, with `git push --dry-run`, which sends nothing.
+- With [pull requests](#releases-through-tags-and-pull-requests), that the pull request of the last release is merged, push access to the `release/` branch, instead of to the branch being released, and that no branch named `release` blocks it. Permission to create pull requests is checked where the token can read it, and otherwise only warned about. The error and the warning also offer `none`.
+- With a [tag-only release](#tag-only-releases), that a version is given when one is needed, that the changelog has its dated section when one is used, and push access to the tag, instead of to the branch being released.
+- Repository rulesets that would reject the branch, tag or floating tag pushes that the release makes. A rule the token can bypass is fine. Classic branch protection needs admin access to read, so it only warns.
+- With a release [from a pushed tag](#releases-from-a-pushed-tag), that a release branch has the tagged commit, and that the branch can be updated as [`branch-updates`](#releases-through-tags-and-pull-requests) says. The tag itself is not pushed.
+- With containers, the tags of each registry repository.
+
+A channel checks only what it pushes and publishes. Preflight cannot prove that a registry will accept a package. Every reusable workflow runs preflight as its own step before releasing. When that step fails, the failure callback runs once.
+
+## Recovery and Reruns
+
+### Preservation
+
+In GitHub Actions, the packages, assets and a Git bundle of the release commit and tag are uploaded as a workflow artifact before anything is published. The release downloads the upload again and checks its run, attempt and bytes. A missing or partial upload stops the release. GitHub may not show a new upload at once, so an artifact that is not found is read up to 6 times, 5 seconds apart. Artifacts are kept for 30 days. Swift uploads none, because a rerun rebuilds from the pushed tag.
+
+The artifacts and diagnostics are for people. A release never restores them automatically, never skips a step because a file says it ran, and never picks an older release by itself.
+
+### Reruns
+
+Running a release again reads what exists. It reuses a matching commit, tag, registry version, hosted release and asset, and creates what is missing. A conflict stops it. A rerun never rewinds a branch, moves a release tag or overwrites published content. So project commands and hooks must be safe to run again.
+
+A rerun may also start again from the source commit of a release that was already pushed. It is accepted when a tagged release that [belongs to the branch](#after-it-is-merged) was made from that commit. It moves the checkout forward, finishes that release and makes no second release commit. With a given version in a [tag-only release](#tag-only-releases), and after a release [from a pushed tag](#releases-from-a-pushed-tag), the tagged release must also have that version. Rust still refuses this when the release needed no release commit, except in a tag-only release.
+
+An upload is never retried automatically. A timeout may follow acceptance, so only a registry lookup decides. A version that the registry already has is accepted only when its contents match.
+
+A release [through a pull request](#releases-through-tags-and-pull-requests), a [tag-only release](#tag-only-releases) and a release [from a pushed tag](#releases-from-a-pushed-tag) continue when the release branch moves. Otherwise, if the branch moves before publication, the release stops. If it moves after publication, the maintainer finishes the release by hand from the preserved artifacts, unless the remote already contains the release commit.
+
+Swift keeps no state and finishes a release from its pushed tag, rebuilding assets from the tagged commit. A failure before the push undoes the local tag, and the release commit if one was made.
 
 ## Releases Through Tags and Pull Requests
 
@@ -298,9 +421,45 @@ In such a project, a maintainer releases by pushing the tag, and not by running 
 
 Anyone who can push a matching tag can start a release, and the workflow file is the one at the tagged commit. A project limits this with a tag ruleset for `v*.*.*`, and with the `release` environment, which must allow these tags and can require a reviewer. The check that a release branch has the commit does not replace them, because it is part of the workflow at that commit. A project with such a ruleset releases only from pushed tags, unless the job's token can bypass it.
 
-## Reviewed Releases
+## Semantic Releases
 
-A reviewed release publishes a commit that is already merged and carries a trusted signed tag on the remote. It never edits, commits, tags, pushes or bumps. It keeps every publication check. It releases only from listed branches and rejects channels. Only Ruby has it.
+A semantic release is opt-in. It chooses the version from [Conventional Commits](https://www.conventionalcommits.org/) since the highest stable release that [belongs to the branch](#after-it-is-merged). A shallow clone fails.
+
+A breaking change selects a major version, even from `0.x`. A feature selects a minor version. A fix, a performance change or a revert selects a patch. A revert cancels its original. Without any of these, the release stops before any edit, unless a version is given.
+
+The first release is `1.0.0`. An explicit version must be stable and higher than the previous release.
+
+Semantic releases are stable and run from the default branch only. They reject prereleases and [maintenance branches](#release-branches), since commit history could select a version that belongs to another line.
+
+The version is decided once, and later steps reuse the decision. The notes are generated from the same commits. .NET takes only the version from the commits, and its notes from the changelog or GitHub.
+
+The next development version after a semantic release is off by default.
+
+## Git and Tags
+
+A release tag is never moved or deleted. The only tags that move are [floating tags](#floating-tags), and the only tags deleted are old [channel builds](#prerelease-channels) with `keep`.
+
+Pushes are atomic and never forced. A remote that already contains the release is left as it is.
+
+Release and version commits use a configurable Git identity, by default the GitHub Actions bot. Git is run with argument lists, not through a shell.
+
+### Release Branches
+
+Releases run from the default branch, which is discovered and never assumed to be the current one. `branches` lists exact names that replace it. The commit and next version go to the branch the release ran from, directly or [through a pull request](#releases-through-tags-and-pull-requests). A [tag-only release](#tag-only-releases) pushes neither to the branch. A release from a listed branch other than the default is not marked latest.
+
+### Floating Tags
+
+Floating tags are opt-in: `major` moves `vX` and `minor` moves `vX.Y`. They move after the release tag is pushed and the GitHub Release exists.
+
+Only stable releases move them, and only forward, so a patch of an older line leaves `vX` alone. The push expects the values that were read. A floating tag on a commit without a release tag of its line stops the release before anything is published.
+
+## GitHub Releases
+
+The GitHub Release is created after the tag is on the remote, and never creates a tag. Its tag and title are the release tag. Its notes are the released changelog section or the generated notes. GitHub may not see a pushed tag right away, so a library waits for the tag or retries the creation, up to 6 times, 5 seconds apart, or names the release commit when it creates the release.
+
+A rerun finds the release by its tag, reuses what matches and uploads what is missing. It corrects a wrong prerelease or latest flag.
+
+A GitHub-only release publishes no package to a registry. Everything else is the same, and trusted publishing is skipped.
 
 ## Prerelease Channels
 
@@ -379,111 +538,6 @@ A release may include files that other jobs, earlier releases or the web provide
 
 Files go into empty directories that Git ignores. Two downloads with the same path fail, and an archive entry cannot leave its directory. A rerun in the same attempt reuses the files. A new attempt downloads again. .NET and Swift download again on every run.
 
-## Recovery and Reruns
-
-### Preservation
-
-In GitHub Actions, the packages, assets and a Git bundle of the release commit and tag are uploaded as a workflow artifact before anything is published. The release downloads the upload again and checks its run, attempt and bytes. A missing or partial upload stops the release. GitHub may not show a new upload at once, so an artifact that is not found is read up to 6 times, 5 seconds apart. Artifacts are kept for 30 days. Swift uploads none, because a rerun rebuilds from the pushed tag.
-
-The artifacts and diagnostics are for people. A release never restores them automatically, never skips a step because a file says it ran, and never picks an older release by itself.
-
-### Reruns
-
-Running a release again reads what exists. It reuses a matching commit, tag, registry version, hosted release and asset, and creates what is missing. A conflict stops it. A rerun never rewinds a branch, moves a release tag or overwrites published content. So project commands and hooks must be safe to run again.
-
-A rerun may also start again from the source commit of a release that was already pushed. It is accepted when a tagged release that [belongs to the branch](#after-it-is-merged) was made from that commit. It moves the checkout forward, finishes that release and makes no second release commit. With a given version in a [tag-only release](#tag-only-releases), and after a release [from a pushed tag](#releases-from-a-pushed-tag), the tagged release must also have that version. Rust still refuses this when the release needed no release commit, except in a tag-only release.
-
-An upload is never retried automatically. A timeout may follow acceptance, so only a registry lookup decides. A version that the registry already has is accepted only when its contents match.
-
-A release [through a pull request](#releases-through-tags-and-pull-requests), a [tag-only release](#tag-only-releases) and a release [from a pushed tag](#releases-from-a-pushed-tag) continue when the release branch moves. Otherwise, if the branch moves before publication, the release stops. If it moves after publication, the maintainer finishes the release by hand from the preserved artifacts, unless the remote already contains the release commit.
-
-Swift keeps no state and finishes a release from its pushed tag, rebuilding assets from the tagged commit. A failure before the push undoes the local tag, and the release commit if one was made.
-
-## Preflight
-
-Preflight finds missing permissions before any edit, push or publication. It changes nothing and runs no project command. It checks:
-
-- The checkout and release branch.
-- Trusted publishing, by exchanging the job's OIDC token as publication does. The credential is masked and never used.
-- Push access, with `git push --dry-run`, which sends nothing.
-- With [pull requests](#releases-through-tags-and-pull-requests), that the pull request of the last release is merged, push access to the `release/` branch, instead of to the branch being released, and that no branch named `release` blocks it. Permission to create pull requests is checked where the token can read it, and otherwise only warned about. The error and the warning also offer `none`.
-- With a [tag-only release](#tag-only-releases), that a version is given when one is needed, that the changelog has its dated section when one is used, and push access to the tag, instead of to the branch being released.
-- Repository rulesets that would reject the branch, tag or floating tag pushes that the release makes. A rule the token can bypass is fine. Classic branch protection needs admin access to read, so it only warns.
-- With a release [from a pushed tag](#releases-from-a-pushed-tag), that a release branch has the tagged commit, and that the branch can be updated as `branch-updates` says. The tag itself is not pushed.
-- With containers, the tags of each registry repository.
-
-A channel checks only what it pushes and publishes. Preflight cannot prove that a registry will accept a package. Every reusable workflow runs preflight as its own step before releasing. When that step fails, the failure callback runs once.
-
-## Dry Run
-
-The `dry-run` input, `false` by default, rehearses a release in the same job, environment and permissions. It runs preflight, then prepares the release up to publication, including validation, packaging, downloads, asset checks and the [SBOM](#sbom). It uploads what it built.
-
-It never pushes, publishes, attests, opens a pull request, creates a GitHub Release or runs success callbacks. Its commits and tags are discarded with the runner. Project commands and hooks run as in a release, so they must not publish.
-
-Swift rehearses in a temporary Git worktree and uploads nothing.
-
-A dry run of a setup command only prints what the command would do.
-
-## Verification
-
-Verification checks the released version and the preserved bytes, never the current manifest or `HEAD`, which have moved on.
-
-Lookups are retried a bounded number of times, and only while a version is absent. A version that is still not visible is reported as `not-visible`, or as a warning in Ruby, not as a failed release, and nothing is published again. Authentication, transport and checksum errors fail.
-
-`verify` is read-only.
-
-With `--attestations`, `verify` also requires an attestation of each kind it names, for every published file and image. An image is checked by the digest that its version tag has in the registry, which must be the digest of the preserved image. `verify` asks the container registry only for read access, so a public image needs no login and a private one does. A release still asks it for push access before it publishes anything. A missing attestation fails, and the error names the file or image. An older release that published images without attesting them fails too.
-
-For `sbom`, the attestation must be in the format of the release's SBOM and have the same contents, so that an SBOM of another release does not pass. One matching attestation is enough, because a rerun can leave another SBOM signed for the same file. The comparison is of JSON values and not bytes, because signing rewrites the JSON. For example, `10.0` becomes `10`.
-
-A library that verifies one package at a time, such as Rust, checks the files of that package. When only `build-provenance` is named, it may leave out the SBOM file, so that a package can be checked without it.
-
-The [signer](#signers) must be a workflow of the project's repository or the library's `release.yml`. A shared workflow in any other repository is refused, even when it runs the library's composite action.
-
-Ruby and Swift document the `gh attestation verify` commands instead. Swift also checks each attestation during the release, before the tag, with an image's computed digest. There the caller names the repository that signed, and any workflow in it is trusted.
-
-## Publishing and Credentials
-
-### Trusted Publishing
-
-Registries are published with trusted publishing: the job's OIDC token is exchanged for a short-lived registry credential just before publishing. The credential is masked. No long-lived registry secret is required. .NET accepts an API key as a fallback.
-
-The publisher trusts the workflow file that runs the publishing, and the `release` environment. Swift has no registry credential.
-
-A library that publishes to a second registry or destination keeps the same rules: publish only what was checked, and never replace what is there.
-
-### New Packages
-
-Where a registry cannot trust a publisher for a name that does not exist, `reserve` publishes an empty placeholder version `0.0.0` marked as not for use, `trust` adds the publisher, and `bootstrap` does both. They refuse an existing name, check their inputs before publishing, and run on a maintainer's machine with the maintainer's own login. npm and Rust need this.
-
-Where a registry can trust a publisher before the first release, or has no API to manage one, the first release creates the package. A library never publishes a placeholder only to hold a name.
-
-## Git and Tags
-
-A release tag is never moved or deleted. The only tags that move are [floating tags](#floating-tags), and the only tags deleted are old [channel builds](#prerelease-channels) with `keep`.
-
-Pushes are atomic and never forced. A remote that already contains the release is left as it is.
-
-Release and version commits use a configurable Git identity, by default the GitHub Actions bot. Git is run with argument lists, not through a shell.
-
-### Release Branches
-
-Releases run from the default branch, which is discovered and never assumed to be the current one. `branches` lists exact names that replace it. The commit and next version go to the branch the release ran from, directly or [through a pull request](#releases-through-tags-and-pull-requests). A [tag-only release](#tag-only-releases) pushes neither to the branch. A release from a listed branch other than the default is not marked latest.
-
-### Floating Tags
-
-Floating tags are opt-in: `major` moves `vX` and `minor` moves `vX.Y`. They move after the release tag is pushed and the GitHub Release exists.
-
-Only stable releases move them, and only forward, so a patch of an older line leaves `vX` alone. The push expects the values that were read. A floating tag on a commit without a release tag of its line stops the release before anything is published.
-
-## GitHub Releases
-
-The GitHub Release is created after the tag is on the remote, and never creates a tag. Its tag and title are the release tag. Its notes are the released changelog section or the generated notes. GitHub may not see a pushed tag right away, so a library waits for the tag or retries the creation, up to 6 times, 5 seconds apart, or names the release commit when it creates the release.
-
-A rerun finds the release by its tag, reuses what matches and uploads what is missing. It corrects a wrong prerelease or latest flag.
-
-A GitHub-only release publishes no package to a registry. Everything else is the same, and trusted publishing is skipped.
-
 ## Container Images
 
 A release may push images that the project built to OCI registries. The images are release assets, one `docker save` or OCI layout file per platform, and are never rebuilt. The library speaks the registry protocol itself, so no Docker is needed.
@@ -520,6 +574,24 @@ Provenance names the workflow that released a file. When another job built the f
 
 The reusable workflow signs as the library's `release.yml`, and the composite action as the workflow that runs it. That workflow may be a shared one in another repository. Either way, the attestation belongs to the repository where the release ran.
 
+## Verification
+
+Verification checks the released version and the preserved bytes, never the current manifest or `HEAD`, which have moved on.
+
+Lookups are retried a bounded number of times, and only while a version is absent. A version that is still not visible is reported as `not-visible`, or as a warning in Ruby, not as a failed release, and nothing is published again. Authentication, transport and checksum errors fail.
+
+`verify` is read-only.
+
+With `--attestations`, `verify` also requires an attestation of each kind it names, for every published file and image. An image is checked by the digest that its version tag has in the registry, which must be the digest of the preserved image. `verify` asks the container registry only for read access, so a public image needs no login and a private one does. A release still asks it for push access before it publishes anything. A missing attestation fails, and the error names the file or image. An older release that published images without attesting them fails too.
+
+For `sbom`, the attestation must be in the format of the release's SBOM and have the same contents, so that an SBOM of another release does not pass. One matching attestation is enough, because a rerun can leave another SBOM signed for the same file. The comparison is of JSON values and not bytes, because signing rewrites the JSON. For example, `10.0` becomes `10`.
+
+A library that verifies one package at a time, such as Rust, checks the files of that package. When only `build-provenance` is named, it may leave out the SBOM file, so that a package can be checked without it.
+
+The [signer](#signers) must be a workflow of the project's repository or the library's `release.yml`. A shared workflow in any other repository is refused, even when it runs the library's composite action.
+
+Ruby and Swift document the `gh attestation verify` commands instead. Swift also checks each attestation during the release, before the tag, with an image's computed digest. There the caller names the repository that signed, and any workflow in it is trusted.
+
 ## Hooks and Callbacks
 
 Projects change a release with code hooks before and after each step, or with commands. The project's entry point for hooks is trusted code with release authority.
@@ -528,89 +600,9 @@ Hooks before and after preparation, and before the next version, may edit files,
 
 The success callback runs once, after the whole release, and never for a prepare, preflight or dry run. The failure callback runs once when a release fails. A failing callback never replaces the release's own error and never turns a failed run into a success.
 
-## Configuration
+## Reviewed Releases
 
-A release works with no configuration file where the ecosystem allows. Settings live in a file at the root of the repository: `npr.config.js`, `rgr.json` or the `Rakefile`, `rcr.toml`, `npr.json` or `spr.json`. Unknown keys, wrong types and repeated values are errors. Commands are lists of a program and its arguments, run without a shell.
-
-The main keys are below, and [Names](design/names.md#configuration-files) lists the rest. npm configures with JavaScript objects and writes them in camelCase.
-
-| Key | Default |
-| --- | --- |
-| `workflow` | `numeric`, the version file or argument, or only the argument when `branch-updates` is `none`. `semantic` chooses the version from commits. |
-| `changelog` | `CHANGELOG.md` |
-| `changelog-format` | Detected |
-| `next-version` | `patch`, or `disabled` when `branch-updates` is `none` |
-| `destinations` | The registry and `github` |
-| `channels` | None |
-| `branches` | The default branch |
-| `floating-tags` | None |
-| `version-references`, `release-references` | None |
-| `sbom` | None |
-| `timezone` | `UTC` |
-
-`rgr.json` has no `timezone` key, so set it with the workflow input. A library documents its other keys.
-
-### File Globs
-
-A setting accepts a glob where one entry can sensibly mean several files:
-
-| Setting | What It Searches |
-| --- | --- |
-| `version-references`, `release-references` | Files that Git tracks, because the release commits them |
-| Release assets | Regular files on disk, because they are build output |
-| Container images | The names of the retained release assets, without the inventory and the SBOM |
-| Downloads | The names of workflow artifacts or release assets |
-| Generated files that a package contains | The paths in the package |
-| `include` of a [generated SBOM](#generated-sbom) | Regular files on disk |
-
-The helper that tests a release configuration also accepts globs for the files it copies.
-
-Every other path is literal, because a glob would have no clear meaning or would be unsafe:
-
-- It names exactly one file, such as the changelog, the manifest, the version file, the configuration or a finished SBOM.
-- It names where something is written, such as the directory of a download.
-- It names who or what is trusted, or which packages are released, such as the workflow file of a trusted publisher, a token file or a list of packages. A new file must not extend these by itself.
-
-A glob of generated files exempts files from a check, so it should be as narrow as possible. A file that Git tracks at the same path is compared with Git even when a glob matches it.
-
-A glob in a version or release reference does not match a tracked file that a hook deleted, or a file that a hook added or renamed without staging it. If such a new file holds a version, the hook must set it.
-
-The rules are the same for all of these settings:
-
-- `*` and `?` match within one path segment, and `**` as a whole segment matches any number of them. `[abc]`, `[a-z]`, `[!a]` and `{a,b}` work. There is no other syntax, so a leading `!` or `#` is an ordinary character.
-- Matching is case-sensitive, and wildcards match hidden files. Nothing in `.git` matches.
-- Paths are relative and separated by `/`. An absolute path, a `..` segment, a backslash and a malformed glob are errors. A glob is malformed when a `[` or `{` is not closed, or when `**` is not a whole segment.
-- An entry without glob characters is that exact name. An entry that equals an existing name with glob characters, such as `[id].md`, is that name too.
-- A glob that matches nothing stops the release. For generated files in a release of several packages, a match in one of them is enough.
-- A symbolic link that matches stops the release, also one that Git tracks, because its target may be outside the project. Links to directories are not followed.
-- The order of matches does not depend on the machine, and a file that matches twice counts once.
-
-A glob cannot tell that a file is missing, such as the image of one platform. List files by name when each one is required.
-
-## Workflows
-
-A library offers a reusable workflow, a composite action where the platform allows, and a command line. All run the same engine.
-
-The reusable workflow runs in the `release` environment, so required reviewers can gate publication. It declares no permissions of its own. The caller grants `contents: write` to push and release, `id-token: write` for trusted publishing, `actions: read` for artifacts, `attestations: write` for attestations, `packages: write` for `ghcr.io`, and `pull-requests: write` for [releases through pull requests](#releases-through-tags-and-pull-requests).
-
-A release is started by dispatching a release branch, or by [pushing a tag](#releases-from-a-pushed-tag). A channel build may also run from CI after a push to a release branch of the same repository, never from a fork or a pull request. Releases queue one at a time per repository, not per branch, and never cancel a running release. GitHub keeps only one pending run per queue, so a third dispatch replaces the waiting one. Channel builds after CI queue apart from releases.
-
-| Input | Default |
-| --- | --- |
-| `version` | Empty, the version in the repository, or of the [pushed tag](#releases-from-a-pushed-tag). A [tag-only release](#tag-only-releases) needs one, unless it is semantic. |
-| `dry-run` | `false` |
-| `attestations` | Empty |
-| `config` | The configuration file, where there is one |
-| `git-user-name`, `git-user-email` | The GitHub Actions bot |
-| `runs-on` | `ubuntu-latest`, or `macos-26` for Swift |
-| `container` | Empty |
-| `system-setup-command` | Empty |
-
-Ruby and Swift have no `config` input. `runs-on`, `container` and `system-setup-command` are inputs of the reusable workflow only. Inputs for a language's toolchain and project commands are documented by each library.
-
-### Setup Commands
-
-`system-setup-command` installs what a minimal container lacks. It is a JSON list of a program and its arguments, run first, before checkout, without the repository token, the action inputs or the `ACTIONS_*` variables. Ruby takes a shell command instead. It is trusted, since it can change later steps.
+A reviewed release publishes a commit that is already merged and carries a trusted signed tag on the remote. It never edits, commits, tags, pushes or bumps. It keeps every publication check. It releases only from listed branches and rejects channels. Only Ruby has it.
 
 ## Security Invariants
 
@@ -624,3 +616,11 @@ These hold in every library.
 - Preflight and dry runs never push or publish.
 - Project commands, hooks and configuration code are trusted and run with release permissions, so they run only from a release branch, or from a [pushed tag](#releases-from-a-pushed-tag) on a commit in its history. A pull request never dispatches a publishing workflow.
 - Tests of a release never contact a real registry, GitHub or container registry.
+
+## Names
+
+Public names and release order match across libraries, unless a language or registry requires a difference. The library's design document records the reason. [Names](design/names.md) lists the commands, inputs, configuration keys, environment variables, hook steps and types, and how each is spelled. Ruby exposes its steps as Rake tasks. Ruby and Swift have no `verify` command, and Swift has no `prepare` command.
+
+## Public Parameters
+
+Public parameters take values that say what they mean, not true/false switches. This covers workflow and action inputs, configuration keys, command line flags and documented outputs. `dry-run` is the exception and stays a boolean. A boolean already released stays until a breaking release replaces it. Never add a new one.
