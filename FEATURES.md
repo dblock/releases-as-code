@@ -28,6 +28,7 @@ Unreleased means agreed or merged, but not yet in a release. Numbers refer to th
 | Semantic Versioning From Commits | Yes | Yes | Yes | Yes | Yes |
 | Next Development Version | Yes | Yes | Yes | Yes | Yes |
 | Disable Next Development Version | Yes | Yes | Yes | Yes | Yes |
+| Releases Through Tags and Pull Requests | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
 | Version References | Yes | Yes | Yes | Yes | Yes |
 | Globs in Version References | Yes | Yes | Yes | Unreleased | Unreleased |
 | Markdown Section Editing | Yes | Yes | Yes | Yes | Yes |
