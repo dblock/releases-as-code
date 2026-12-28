@@ -317,13 +317,13 @@ sequenceDiagram
 
 With `branch-updates` set to `none`, a release pushes only its tag. It needs no permission to push to the branch or to open pull requests.
 
-A release needs an exact version, such as an input of the workflow, and fails before it edits anything without one. It releases that version whatever the version file on the branch says, and never takes a version from that file or from the changelog heading. `major`, `minor` and `patch` are refused, because running the release again would select another version. The version is still checked like [any new version](#versions). A [semantic release](#semantic-releases) needs none, because it chooses the version from commits. Neither does a channel build, which works as it does with every setting.
+A release needs an exact version, such as an input of the workflow, and fails before it edits anything without one. It releases that version whatever the version file on the branch says, and never takes a version from that file or from the changelog heading. `major`, `minor` and `patch` are refused, because running the release again would select another version. The version is still checked like [any new version](#versions). A [semantic release](#semantic-releases) needs none, because it chooses the version from commits. Neither does a [channel build](#prerelease-channels).
 
 The version, references and other prepared files are committed on top of the source commit, and only the tag points to that commit. When nothing changes, the tag points to the source commit itself.
 
 The changelog is the exception, because the branch would keep the released entries as unreleased and the next release would publish them again. The release stops before it edits anything when the changelog has no dated section for the version. The section is dated in an ordinary pull request first, or the notes are [generated](#github-release-notes) without a changelog file, or the changelog is `disabled`. A semantic release whose notes come from commits is not stopped, because it takes nothing from the changelog.
 
-`next-version` is `disabled` by default with `none`, and any other value is refused. The branch keeps its version until an ordinary pull request changes it. A channel build that takes its version from the branch stops until that version is higher than the last stable release.
+`next-version` is `disabled` by default with `none`, and any other value is refused. The branch keeps its version until an ordinary pull request changes it. A channel build takes its next version from the branch when that is higher than the highest stable release that [belongs to the branch](#after-it-is-merged). Otherwise, or when the branch names no version, it uses the next patch after that release. Before the first stable release, it uses the version on the branch. So the version file can hold a placeholder, such as `0.0.0`.
 
 The release branch may move before or during the release, because nothing is pushed to it. A release and its reruns only need a source commit in the history of the branch. The version is compared with the releases that belong to the branch up to its tip, so an older commit cannot release a lower version.
 
@@ -465,7 +465,7 @@ A GitHub-only release publishes no package to a registry. Everything else is the
 
 A channel publishes a build of every tested commit, such as `1.3.0-next.14`, without a release. Channels are declared in the configuration as a map of names to settings, and the release version selects one by name. A name has lowercase letters, digits and hyphens, starts with a letter, and is not a version word such as `major`.
 
-- The version is `<next version>-<channel>.<n>`, so a build sorts before the release it previews. Ruby publishes the gem as `1.3.0.pre.next.14`.
+- The version is `<next version>-<channel>.<n>`, so a build sorts before the release it previews. The next version is the one [on the branch](#versions). With [tag-only releases](#tag-only-releases), it can come from the last stable release instead. Ruby publishes the gem as `1.3.0.pre.next.14`.
 - `<n>` is one more than the highest tag of this channel and base version on the remote, starting at 1. Numbers are never reused.
 - The version change is committed on no branch, and only the tag is pushed. No branch, changelog or next version changes.
 - The tag is pushed before publishing to a registry, because the tag reserves the number.
@@ -473,7 +473,7 @@ A channel publishes a build of every tested commit, such as `1.3.0-next.14`, wit
 - The destinations default to GitHub alone, because registry versions are permanent.
 - The tested commit is in the history of a release branch and may be behind its tip.
 - After CI, the build is made for the branch that CI ran on.
-- A rerun on a commit that already has a build finishes that build.
+- A rerun on a commit that already has a build of the channel finishes that build and keeps its version, even after a newer stable release.
 - Builds of a channel run one at a time.
 
 `keep` limits how many builds stay on GitHub. After a build, older GitHub prereleases of the channel are deleted with their tags, the release first. The current build, stable releases, drafts and other channels stay. Registry versions are never removed. npm and Rust also keep the highest build of each version, and Ruby of each unreleased version, which numbers the next one. .NET keeps the tags of a channel that publishes to nuget.org, because the packages point at them. It removes the tag of a draft, though the draft stays.
