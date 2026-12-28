@@ -96,7 +96,7 @@ A stable release publishes to the registry before it pushes, so a rejected versi
 
 The version file or manifest holds the version of the next release. An explicit version overrides it, and a [tag-only release](#tag-only-releases) requires one. A channel name, such as `next`, selects a [channel build](#prerelease-channels). Several packages in one release share one version and one tag.
 
-Swift has no version file. Its version comes from the argument or the changelog heading, and `major`, `minor` and `patch` bump the latest final release.
+Swift has no version file. Its version comes from the argument or the changelog heading, and `major`, `minor` and `patch` bump the latest final release. A [tag-only release](#tag-only-releases) takes only an exact version.
 
 The version is valid for its registry and written the way the registry expects. Build metadata is rejected. A new version is higher than every release that [belongs to the current branch](#after-it-is-merged), so a maintenance branch can release an older line. A rerun of the same release is allowed. A channel build is compared only with the stable releases on its branch, up to the tip, so a prerelease does not block it. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
 
@@ -193,7 +193,7 @@ sequenceDiagram
 
 With `branch-updates` set to `none`, a release pushes only its tag. It needs no permission to push to the branch or to open pull requests.
 
-A release needs a version, such as an input of the workflow, and fails before it edits anything without one. It releases that version whatever the version file on the branch says, and never reads or increments the version there. The version is still checked like [any new version](#versions). A [semantic release](#semantic-releases) needs none, because it chooses the version from commits. Neither does a channel build, which works as it does with every setting. In Swift, the version is not read from the changelog heading, and `major`, `minor` and `patch` are refused, because running the release again would select another version.
+A release needs an exact version, such as an input of the workflow, and fails before it edits anything without one. It releases that version whatever the version file on the branch says, and never takes a version from that file or from the changelog heading. `major`, `minor` and `patch` are refused, because running the release again would select another version. The version is still checked like [any new version](#versions). A [semantic release](#semantic-releases) needs none, because it chooses the version from commits. Neither does a channel build, which works as it does with every setting.
 
 The version, references and other prepared files are committed on top of the source commit, and only the tag points to that commit. When nothing changes, the tag points to the source commit itself.
 
