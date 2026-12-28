@@ -37,7 +37,7 @@ Numbers refer to the [notes](#notes).
 | Globs in Version References | Yes | Yes | Yes | Unreleased | Unreleased |
 | Several Packages, One Version | Yes | Yes | Yes | Yes | N/A |
 | Releases Through Tags and Pull Requests | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
-| Tag-Only Releases | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
+| Tag-Only Releases | Not Yet | Not Yet | Unreleased | Not Yet | Not Yet |
 | Releases From a Pushed Tag | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
 | Semantic Versioning From Commits | Yes | Yes | Yes | Yes | Yes |
 | GitHub-Only Release | Yes | Yes | Yes | Yes | Yes |
