@@ -21,49 +21,49 @@ Numbers refer to the [notes](#notes).
 | Feature | npm | Ruby | Rust | .NET | Swift |
 |---|---|---|---|---|---|
 | Reusable Workflow | Yes | Yes | Yes | Yes | Yes |
-| Composite Action | Yes | Yes | Yes | Yes | Yes |
 | Command Line | Yes | Yes<sup>1</sup> | Yes | Yes | Yes |
 | Configuration File | Yes | Yes | Yes | Yes | Yes |
-| Dry Run | Yes | Yes | Yes | Yes | Yes |
-| Preflight Command | Yes | Yes | Yes | Yes | Yes |
-| Verify After Release | Yes | Yes | Yes | Yes | Yes |
 | Trusted Publishing | Yes | Yes | Yes | Yes | N/A |
 | New Package Setup Commands | Yes | Yes<sup>2</sup> | Yes | No | N/A<sup>3</sup> |
-| GitHub-Only Release | Yes | Yes | Yes | Yes | Yes |
 | Changelog: Keep a Changelog | Yes | Yes | Yes | Yes | Yes |
 | Changelog: Intridea | Yes | Yes | Yes | Yes | Yes |
 | GitHub Release Notes Format | Yes | Yes | Yes | Yes | Yes |
-| Semantic Versioning From Commits | Yes | Yes | Yes | Yes | Yes |
+| Dry Run | Yes | Yes | Yes | Yes | Yes |
+| Preflight Command | Yes | Yes | Yes | Yes | Yes |
+| Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |
 | Next Development Version | Yes | Yes | Yes | Yes | Yes |
 | Disable Next Development Version | Yes | Yes | Yes | Yes | Yes |
+| Version References | Yes | Yes | Yes | Yes | Yes |
+| Globs in Version References | Yes | Yes | Yes | Unreleased | Unreleased |
+| Several Packages, One Version | Yes | Yes | Yes | Yes | N/A |
 | Releases Through Tags and Pull Requests | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
 | Tag-Only Releases | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
 | Releases From a Pushed Tag | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
-| Version References | Yes | Yes | Yes | Yes | Yes |
-| Globs in Version References | Yes | Yes | Yes | Unreleased | Unreleased |
-| Markdown Section Editing | Yes | Yes | Yes | Yes | Yes |
-| Lifecycle Hooks in Code | Yes | Yes | Yes | Yes | Yes |
-| Shell Command Hooks | Yes | Yes | Yes | Yes | Yes |
-| Project Code Entry Point | Yes | Yes | Yes | Yes | Yes |
-| Testing Helpers for Consumers | Yes | Yes | Yes | Yes | Yes |
+| Semantic Versioning From Commits | Yes | Yes | Yes | Yes | Yes |
+| GitHub-Only Release | Yes | Yes | Yes | Yes | Yes |
+| Floating Git Tags (`v1`, `v1.2`) | Yes | Yes | Yes | Yes | Yes |
 | Prereleases | Yes | Yes | Yes | Yes | Yes |
 | Pre-Release Channels | Yes | Yes | Yes | Yes | Yes |
 | Maintenance Branches | Yes | Yes | Yes | Yes | Yes |
-| Several Packages, One Version | Yes | Yes | Yes | Yes | N/A |
 | GitHub Release Assets | Yes | Yes | Yes | Yes | Yes |
 | Downloads Before Packaging | Yes | Yes | Yes | Yes | Yes |
 | Container Image Publishing | Yes | Yes | Yes | Yes | Yes |
 | Build Provenance Attestations | Yes | Yes | Yes | Yes | Yes |
+| Container Image Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | SBOM Release Asset and Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Generated SBOM | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Generated SBOM of Container Images | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
 | Own Files in a Generated SBOM | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
-| Container Image Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
-| Floating Git Tags (`v1`, `v1.2`) | Yes | Yes | Yes | Yes | Yes |
-| Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |
-| Time Zone | Yes | Yes | Yes | Yes | Yes |
-| Custom Git Identity | Yes | Yes | Yes | Yes | Yes |
+| Verify After Release | Yes | Yes | Yes | Yes | Yes |
+| Shell Command Hooks | Yes | Yes | Yes | Yes | Yes |
+| Lifecycle Hooks in Code | Yes | Yes | Yes | Yes | Yes |
+| Project Code Entry Point | Yes | Yes | Yes | Yes | Yes |
+| Markdown Section Editing | Yes | Yes | Yes | Yes | Yes |
+| Testing Helpers for Consumers | Yes | Yes | Yes | Yes | Yes |
+| Composite Action | Yes | Yes | Yes | Yes | Yes |
 | Runner, Container and System Setup | Yes | Yes | Yes | Yes | Yes |
+| Custom Git Identity | Yes | Yes | Yes | Yes | Yes |
+| Time Zone | Yes | Yes | Yes | Yes | Yes |
 
 ## Notes
 
