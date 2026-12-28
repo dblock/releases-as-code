@@ -60,7 +60,7 @@ The files are `npr.config.js`, `rgr.json`, `rcr.toml`, `npr.json` and `spr.json`
 | `workflow` | `numeric`, `semantic` |
 | `changelog`, `placeholder` | |
 | `changelog-format` | `automatic`, `keep-a-changelog`, `intridea`, `github-release-notes`, `disabled` |
-| `branch-updates` | `push`, `pull-request` |
+| `branch-updates` | `push`, `pull-request`, `none` |
 | `next-version` | `patch`, `minor`, `major`, `disabled` or an exact version, as far as the library supports them |
 | `destinations` | `npm`, `rubygems`, `nuget`, `crates-io`, `swift-package-index`, `github`, `container` |
 | `channels` | Each has `destinations` and `keep` |

@@ -49,9 +49,9 @@ Public names and release order match across libraries, unless a language or regi
 
 ## Release Order
 
-A release runs these steps in order. A failed step stops the later ones. A release [through pull requests](#releases-through-tags-and-pull-requests) pushes only the tag, skips step 12, and opens a pull request for the branch between steps 13 and 14.
+A release runs these steps in order. A failed step stops the later ones. A release [through pull requests](#releases-through-tags-and-pull-requests) pushes only the tag, skips step 12, and opens a pull request for the branch between steps 13 and 14. A [tag-only release](#tag-only-releases) pushes only the tag and skips step 12.
 
-1. Capture the source commit, version and date once. The checkout is clean, and at the tip of a [release branch](#release-branches) on the remote. The exceptions are a [rerun from the source commit](#reruns) of a pushed release, and a rerun [through a pull request](#until-it-is-merged).
+1. Capture the source commit, version and date once. The checkout is clean, and at the tip of a [release branch](#release-branches) on the remote. The exceptions are a [rerun from the source commit](#reruns) of a pushed release, a rerun [through a pull request](#until-it-is-merged), and a [tag-only release](#tag-only-releases) whose branch moved on.
 2. Run [preflight](#preflight).
 3. Set the version, references and changelog, and run the project's validation commands.
 4. Commit only the files the release changed.
@@ -79,7 +79,7 @@ flowchart TD
     keep --> registry["Step 8: Publish to the registry"]
     registry --> mode{"branch-updates"}
     mode -->|push| pushboth["Step 9: Push the commit and tag"]
-    mode -->|pull-request| pushtag["Step 9: Push only the tag"]
+    mode -->|pull-request or none| pushtag["Step 9: Push only the tag"]
     pushboth --> hosted["Steps 10–11: Create the GitHub Release, publish images and move floating tags"]
     pushtag --> hosted
     hosted --> next["Step 12: With push, commit and push the next development version"]
@@ -94,7 +94,7 @@ A stable release publishes to the registry before it pushes, so a rejected versi
 
 ## Versions
 
-The version file or manifest holds the version of the next release. An explicit version overrides it. A channel name, such as `next`, selects a [channel build](#prerelease-channels). Several packages in one release share one version and one tag.
+The version file or manifest holds the version of the next release. An explicit version overrides it, and a [tag-only release](#tag-only-releases) requires one. A channel name, such as `next`, selects a [channel build](#prerelease-channels). Several packages in one release share one version and one tag.
 
 Swift has no version file. Its version comes from the argument or the changelog heading, and `major`, `minor` and `patch` bump the latest final release.
 
@@ -114,7 +114,7 @@ After a release, the next version is committed and pushed separately, `patch` by
 
 After a prerelease, `patch` means the next prerelease. It increments the last number, or appends `.1`.
 
-A channel build has no next development version.
+A channel build has no next development version. Neither has a [tag-only release](#tag-only-releases).
 
 ### Version and Release References
 
@@ -122,7 +122,7 @@ A reference is a file and a pattern that captures a version. A release replaces 
 
 The file may be a [glob](#file-globs), because many files can hold the same version. A glob changes every matching file that has a match of the pattern. It skips the others, such as a manifest without a version or a file that is not text. When none of the files has a match, the release stops. The output of a release and of a dry run names the files that a glob changed and the ones it skipped. All files are checked before the first one is written.
 
-The changelog and upgrade guides name old versions, so choose a glob and a pattern that leave them alone. A reference whose pattern matches in a file in `.github/workflows` stops the release before publication, because the token of a workflow cannot push a change to it. This includes a file that has the released version already, because the next development version would change it after publication.
+The changelog and upgrade guides name old versions, so choose a glob and a pattern that leave them alone. A reference whose pattern matches in a file in `.github/workflows` stops the release before publication, because the token of a workflow cannot push a change to it. This includes a file that has the released version already, because the next development version would change it after publication. A [tag-only release](#tag-only-releases) accepts a file that has the released version already.
 
 Version references hold the version of the package itself. They follow the release version, then the next development version. Release references point at what users can install, such as an install command in a README. They are set to stable releases only.
 
@@ -158,7 +158,13 @@ The next development version after a semantic release is off by default.
 
 ## Releases Through Tags and Pull Requests
 
-Some projects do not allow direct pushes to a release branch. With `branch-updates` set to `pull-request`, a release never pushes to that branch. The default, `push`, pushes the release commit and the next development version directly.
+Some projects do not allow direct pushes to a release branch. `branch-updates` says what a release does to that branch:
+
+- `push`, the default, pushes the release commit and the next development version directly.
+- `pull-request` never pushes to the branch, and opens a pull request with those commits after the release.
+- `none` never changes the branch and opens no pull request. This is a [tag-only release](#tag-only-releases).
+
+With `pull-request`:
 
 1. The release makes the release commit and the tag as usual, but pushes only the tag. It publishes from the tagged commit.
 2. After [verification](#verification) and before the success callbacks, it opens one pull request, `Release X.Y.Z`, to the branch that the release ran from. It holds the release commit and the commit with the next development version. When there is neither commit, no pull request is opened.
@@ -183,9 +189,25 @@ sequenceDiagram
     Note over maintainer,github: The next release waits for this merge
 ```
 
+### Tag-Only Releases
+
+With `branch-updates` set to `none`, a release pushes only its tag. It needs no permission to push to the branch or to open pull requests.
+
+A release needs a version, such as an input of the workflow, and fails before it edits anything without one. It releases that version whatever the version file on the branch says, and never reads or increments the version there. The version is still checked like [any new version](#versions). A [semantic release](#semantic-releases) needs none, because it chooses the version from commits. Neither does a channel build, which works as it does with every setting. In Swift, the version is not read from the changelog heading, and `major`, `minor` and `patch` are refused, because running the release again would select another version.
+
+The version, references and other prepared files are committed on top of the source commit, and only the tag points to that commit. When nothing changes, the tag points to the source commit itself.
+
+The changelog is the exception, because the branch would keep the released entries as unreleased and the next release would publish them again. The release stops before it edits anything when the changelog has no dated section for the version. The section is dated in an ordinary pull request first, or the notes are [generated](#github-release-notes) without a changelog file, or the changelog is `disabled`. A semantic release whose notes come from commits is not stopped, because it takes nothing from the changelog.
+
+`next-version` is `disabled` by default with `none`, and any other value is refused. The branch keeps its version until an ordinary pull request changes it. A channel build that takes its version from the branch stops until that version is higher than the last stable release.
+
+The release branch may move before or during the release, because nothing is pushed to it. A release and its reruns only need a source commit in the history of the branch. The version is compared with the releases that belong to the branch up to its tip, so an older commit cannot release a lower version.
+
+Several versions can be released from the same commit, such as `1.2.0-rc.1` and then `1.2.0`. Only a release of the same version is a [rerun](#reruns).
+
 ### Choosing the Setting
 
-The library recommends the setting, and never changes it by itself. [Preflight](#preflight) reads the rules of the release branch. When the setting is `push`, and a rule refuses a direct push that the release token cannot bypass, preflight fails. If a pull request would satisfy the rule, such as required pull requests or status checks, the error says to use `pull-request`, and names the [permission and the repository setting](#permissions) that it needs. If another rule would refuse the pull request too, the error names that rule instead. A bypass that only applies to pull requests does not allow a direct push.
+The library recommends the setting, and never changes it by itself. [Preflight](#preflight) reads the rules of the release branch. When the setting is `push`, and a rule refuses a direct push that the release token cannot bypass, preflight fails. If a pull request would satisfy the rule, such as required pull requests or status checks, the error says to use `pull-request`, and names the [permission and the repository setting](#permissions) that it needs. If another rule would refuse the pull request too, the error names that rule instead. Either way, the error also offers `none`, which needs neither. A bypass that only applies to pull requests does not allow a direct push.
 
 The release token cannot read classic branch protection, so preflight warns and gives the same advice. A dry run cannot confirm it either, and a refused push would fail after publication.
 
@@ -201,7 +223,7 @@ A changelog entry merged during the release can end up in the released section w
 
 ### After It Is Merged
 
-A squash or rebase merge leaves the tagged commit outside the history of the branch. A stable release or prerelease belongs to a branch when the history has its tagged commit. With `pull-request`, it also belongs when the history has the source commit that the release commit was made from. A channel build made on a source commit does not belong to the branch. A maintenance branch is cut from a release tag, or before the source commit of the next line's release, so that it does not take over that release.
+A squash or rebase merge leaves the tagged commit outside the history of the branch, and so does a [tag-only release](#tag-only-releases). A stable release or prerelease belongs to a branch when the history has its tagged commit. A release made with `pull-request` or `none` also belongs when the history has the source commit that its release commit was made from. The release commit says so in a `Branch-Updates` trailer with the setting, so this holds after the setting changes. A channel build made on a source commit does not belong to the branch. A maintenance branch is cut from a release tag, or before the source commit of the next line's release, so that it does not take over that release.
 
 This decides which releases a new version is compared with, where the notes and the commits of a [semantic release](#semantic-releases) start, and which [reruns](#reruns) are accepted. A semantic release leaves out the commits of release pull requests.
 
@@ -213,7 +235,7 @@ Only a pull request from a branch of the same repository counts, never one from 
 
 ### Permissions
 
-The caller also grants `pull-requests: write`, and the repository allows GitHub Actions to create pull requests. The tag, the branch and the pull request are made with the job's token, so they need no other secret. GitHub holds the CI of that pull request until someone approves its runs.
+With `pull-request`, the caller also grants `pull-requests: write`, and the repository allows GitHub Actions to create pull requests. The tag, the branch and the pull request are made with the job's token, so they need no other secret. GitHub holds the CI of that pull request until someone approves its runs.
 
 ## Reviewed Releases
 
@@ -308,13 +330,13 @@ The artifacts and diagnostics are for people. A release never restores them auto
 
 Running a release again reads what exists. It reuses a matching commit, tag, registry version, hosted release and asset, and creates what is missing. A conflict stops it. A rerun never rewinds a branch, moves a release tag or overwrites published content. So project commands and hooks must be safe to run again.
 
-A rerun may also start again from the source commit of a release that was already pushed. It is accepted when a tagged release that [belongs to the branch](#after-it-is-merged) was made from that commit. It moves the checkout forward, finishes that release and makes no second release commit. Rust still refuses this when the release needed no release commit.
+A rerun may also start again from the source commit of a release that was already pushed. It is accepted when a tagged release that [belongs to the branch](#after-it-is-merged) was made from that commit. It moves the checkout forward, finishes that release and makes no second release commit. With a given version in a [tag-only release](#tag-only-releases), the tagged release must also have that version. Rust still refuses this when the release needed no release commit, except in a tag-only release.
 
 An upload is never retried automatically. A timeout may follow acceptance, so only a registry lookup decides. A version that the registry already has is accepted only when its contents match.
 
-A release [through a pull request](#releases-through-tags-and-pull-requests) continues when the release branch moves. Otherwise, if the branch moves before publication, the release stops. If it moves after publication, the maintainer finishes the release by hand from the preserved artifacts, unless the remote already contains the release commit.
+A release [through a pull request](#releases-through-tags-and-pull-requests) and a [tag-only release](#tag-only-releases) continue when the release branch moves. Otherwise, if the branch moves before publication, the release stops. If it moves after publication, the maintainer finishes the release by hand from the preserved artifacts, unless the remote already contains the release commit.
 
-Swift keeps no state and finishes a release from its pushed tag, rebuilding assets from the tagged commit. A failure before the push undoes the local release commit and tag.
+Swift keeps no state and finishes a release from its pushed tag, rebuilding assets from the tagged commit. A failure before the push undoes the local tag, and the release commit if one was made.
 
 ## Preflight
 
@@ -323,8 +345,9 @@ Preflight finds missing permissions before any edit, push or publication. It cha
 - The checkout and release branch.
 - Trusted publishing, by exchanging the job's OIDC token as publication does. The credential is masked and never used.
 - Push access, with `git push --dry-run`, which sends nothing.
-- With [pull requests](#releases-through-tags-and-pull-requests), that the pull request of the last release is merged, push access to the `release/` branch, instead of to the branch being released, and that no branch named `release` blocks it. Permission to create pull requests is checked where the token can read it, and otherwise only warned about.
-- Repository rulesets that would reject the branch, tag or floating tag pushes. A rule the token can bypass is fine. Classic branch protection needs admin access to read, so it only warns.
+- With [pull requests](#releases-through-tags-and-pull-requests), that the pull request of the last release is merged, push access to the `release/` branch, instead of to the branch being released, and that no branch named `release` blocks it. Permission to create pull requests is checked where the token can read it, and otherwise only warned about. The error and the warning also offer `none`.
+- With a [tag-only release](#tag-only-releases), that a version is given when one is needed, that the changelog has its dated section when one is used, and push access to the tag, instead of to the branch being released.
+- Repository rulesets that would reject the branch, tag or floating tag pushes that the release makes. A rule the token can bypass is fine. Classic branch protection needs admin access to read, so it only warns.
 - With containers, the tags of each registry repository.
 
 A channel checks only what it pushes and publishes. Preflight cannot prove that a registry will accept a package. Every reusable workflow runs preflight as its own step before releasing. When that step fails, the failure callback runs once.
@@ -383,7 +406,7 @@ Release and version commits use a configurable Git identity, by default the GitH
 
 ### Release Branches
 
-Releases run from the default branch, which is discovered and never assumed to be the current one. `branches` lists exact names that replace it. The commit and next version go to the branch the release ran from, directly or [through a pull request](#releases-through-tags-and-pull-requests). A release from a listed branch other than the default is not marked latest.
+Releases run from the default branch, which is discovered and never assumed to be the current one. `branches` lists exact names that replace it. The commit and next version go to the branch the release ran from, directly or [through a pull request](#releases-through-tags-and-pull-requests). A [tag-only release](#tag-only-releases) pushes neither to the branch. A release from a listed branch other than the default is not marked latest.
 
 ### Floating Tags
 
@@ -451,10 +474,10 @@ The main keys are below, and [Names](design/names.md#configuration-files) lists 
 
 | Key | Default |
 | --- | --- |
-| `workflow` | `numeric`, the version file or argument. `semantic` chooses the version from commits. |
+| `workflow` | `numeric`, the version file or argument, or only the argument when `branch-updates` is `none`. `semantic` chooses the version from commits. |
 | `changelog` | `CHANGELOG.md` |
 | `changelog-format` | Detected |
-| `next-version` | `patch` |
+| `next-version` | `patch`, or `disabled` when `branch-updates` is `none` |
 | `destinations` | The registry and `github` |
 | `channels` | None |
 | `branches` | The default branch |
@@ -512,7 +535,7 @@ A release is started by dispatching a release branch. A channel build may also r
 
 | Input | Default |
 | --- | --- |
-| `version` | Empty, the version in the repository |
+| `version` | Empty, the version in the repository. A [tag-only release](#tag-only-releases) needs one, unless it is semantic. |
 | `dry-run` | `false` |
 | `attestations` | Empty |
 | `config` | The configuration file, where there is one |
