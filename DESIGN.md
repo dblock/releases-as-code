@@ -66,6 +66,28 @@ A release runs these steps in order. A failed step stops the later ones. A relea
 13. [Verify](#verification) what was released.
 14. Run the success callbacks.
 
+This is a typical release, with the step numbers from the list:
+
+```mermaid
+flowchart TD
+    start(["Dispatch"]) --> check["Steps 1–2: Capture the source and run preflight"]
+    check --> prepare["Steps 3–4: Set the version and changelog, validate and commit"]
+    prepare --> build["Steps 5–6: Download, build, check and tag locally"]
+    build --> dry{"Dry run?"}
+    dry -->|Yes| rehearsed(["Upload what was built and stop"])
+    dry -->|No| keep["Step 7: Preserve the artifacts and attest"]
+    keep --> registry["Step 8: Publish to the registry"]
+    registry --> mode{"branch-updates"}
+    mode -->|push| pushboth["Step 9: Push the commit and tag"]
+    mode -->|pull-request| pushtag["Step 9: Push only the tag"]
+    pushboth --> hosted["Steps 10–11: Create the GitHub Release, publish images and move floating tags"]
+    pushtag --> hosted
+    hosted --> next["Step 12: With push, commit and push the next development version"]
+    next --> verify["Step 13: Verify"]
+    verify --> pr["With pull-request, open the pull request with both commits"]
+    pr --> done(["Step 14: Run the success callbacks"])
+```
+
 Validation runs on the edited files. The project's tests and lint have no time limit other than the job's. A failure before the release commit restores them. New files and other changes stay in the checkout and are listed. npm also keeps a release file that changed after preparation. Ruby restores what `release:prepare` edited, so a custom `prepare-command` that does not run it restores nothing. A custom Rust provider restores nothing unless it implements it. Swift also removes its tag and release commit when a failure comes before the push.
 
 A stable release publishes to the registry before it pushes, so a rejected version is never tagged on the remote. A failure between the two leaves a published version without a tag, which the preserved artifacts and a rerun recover. A [channel build](#prerelease-channels) pushes its tag first. Swift has no registry to upload to, so its tag is the publication. It attests before it creates the tag, and publishes containers after the next version and verification.
@@ -142,6 +164,24 @@ Some projects do not allow direct pushes to a release branch. With `branch-updat
 2. After [verification](#verification) and before the success callbacks, it opens one pull request, `Release X.Y.Z`, to the branch that the release ran from. It holds the release commit and the commit with the next development version. When there is neither commit, no pull request is opened.
 
 The pull request comes from the branch `release/` and the release tag, such as `release/v1.2.0`. This is not a [release branch](#release-branches), and no release runs from it. It is never forced. When the pull request conflicts with later changes, a maintainer resolves the conflict.
+
+```mermaid
+sequenceDiagram
+    actor maintainer as Maintainer
+    participant workflow as Release Workflow
+    participant registry as Registry
+    participant github as GitHub
+    maintainer->>workflow: Dispatch from the release branch
+    workflow->>workflow: Prepare, commit, build and tag locally
+    workflow->>registry: Publish the packages
+    workflow->>github: Push only the tag v1.2.0
+    workflow->>github: Create the GitHub Release
+    workflow->>workflow: Verify
+    workflow->>github: Push release/v1.2.0 and open the pull request
+    Note over workflow,github: It holds the release commit and the next development version
+    maintainer->>github: Review and merge the pull request
+    Note over maintainer,github: The next release waits for this merge
+```
 
 ### Choosing the Setting
 
