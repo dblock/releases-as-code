@@ -10,6 +10,7 @@ This is the design that the [libraries](README.md#libraries) share. Each rule is
 - [Changelogs](#changelogs)
 - [Semantic Releases](#semantic-releases)
 - [Releases Through Tags and Pull Requests](#releases-through-tags-and-pull-requests)
+- [Releases From a Pushed Tag](#releases-from-a-pushed-tag)
 - [Reviewed Releases](#reviewed-releases)
 - [Prerelease Channels](#prerelease-channels)
 - [Artifacts](#artifacts)
@@ -49,9 +50,9 @@ Public names and release order match across libraries, unless a language or regi
 
 ## Release Order
 
-A release runs these steps in order. A failed step stops the later ones. A release [through pull requests](#releases-through-tags-and-pull-requests) pushes only the tag, skips step 12, and opens a pull request for the branch between steps 13 and 14. A [tag-only release](#tag-only-releases) pushes only the tag and skips step 12.
+A release runs these steps in order. A failed step stops the later ones. A release [through pull requests](#releases-through-tags-and-pull-requests) pushes only the tag, skips step 12, and opens a pull request for the branch between steps 13 and 14. A [tag-only release](#tag-only-releases) pushes only the tag and skips step 12. A release [from a pushed tag](#releases-from-a-pushed-tag) already has its tag. It skips steps 4, 9 and 12, only checks the container registries in step 6, and updates the branch between steps 13 and 14.
 
-1. Capture the source commit, version and date once. The checkout is clean, and at the tip of a [release branch](#release-branches) on the remote. The exceptions are a [rerun from the source commit](#reruns) of a pushed release, a rerun [through a pull request](#until-it-is-merged), and a [tag-only release](#tag-only-releases) whose branch moved on.
+1. Capture the source commit, version and date once. The checkout is clean, and at the tip of a [release branch](#release-branches) on the remote. The exceptions are a [rerun from the source commit](#reruns) of a pushed release, a rerun [through a pull request](#until-it-is-merged), a [tag-only release](#tag-only-releases) whose branch moved on, and a release [from a pushed tag](#releases-from-a-pushed-tag).
 2. Run [preflight](#preflight).
 3. Set the version, references and changelog, and run the project's validation commands.
 4. Commit only the files the release changed.
@@ -100,7 +101,7 @@ Swift has no version file. Its version comes from the argument or the changelog 
 
 The version is valid for its registry and written the way the registry expects. Build metadata is rejected. A new version is higher than every release that [belongs to the current branch](#after-it-is-merged), so a maintenance branch can release an older line. A rerun of the same release is allowed. A channel build is compared only with the stable releases on its branch, up to the tip, so a prerelease does not block it. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
 
-The date is captured once, in the configured time zone, which defaults to `UTC`.
+The date is captured once, in the configured time zone, which defaults to `UTC`. A release from a pushed tag takes it [from the tag](#failures-and-reruns).
 
 ### Prereleases
 
@@ -140,7 +141,7 @@ A project may have no changelog, or turn it off with the `disabled` format, or w
 
 With the `github-release-notes` format, GitHub generates the notes from merged pull requests since the previous release, and the changelog file is not read or changed.
 
-The notes are generated once, before any edit. Notes without a pull request stop the release, even though GitHub adds a comparison link. The pull request of an [earlier release](#releases-through-tags-and-pull-requests) is left out of the notes and does not count. .NET channel builds accept them. The notes are kept in the annotated tag's message, and a rerun reads them from the tag instead of asking again.
+The notes are generated once, before any edit. Notes without a pull request stop the release, even though GitHub adds a comparison link. The pull request of an [earlier release](#releases-through-tags-and-pull-requests) is left out of the notes and does not count. .NET channel builds accept them. The notes are kept in the annotated tag's message, and a rerun reads them from the tag instead of asking again. A release [from a pushed tag](#failures-and-reruns) keeps them in the GitHub Release instead.
 
 ## Semantic Releases
 
@@ -215,7 +216,7 @@ Commands that set up trusted publishing, in the libraries that have them, print 
 
 ### Until It Is Merged
 
-The release branch still has the old version and changelog until the pull request is merged. A [channel build](#prerelease-channels) that takes its version from the branch stops while the pull request is open. A new release stops until the pull request of the last release from the same branch is merged, also when that pull request is missing or was closed. Otherwise it could publish the same changelog entries again. The error names the pull request, or says how to open it. A last release whose tagged commit is already in the history of the branch needs none.
+The release branch still has the old version and changelog until the pull request is merged. A [channel build](#prerelease-channels) that takes its version from the branch stops while the pull request is open. A new release stops until the pull request of the last release from the same branch is merged, also when that pull request is missing or was closed. Otherwise it could publish the same changelog entries again. The error names the pull request, or says how to open it. A last release whose tagged commit is already in the history of the branch needs none, except [from a pushed tag](#updating-the-branch-after-the-tag).
 
 The release branch may move after the source commit is captured, since nothing is pushed to it. A rerun is accepted while its source commit is in the history of the branch, even before the tag is pushed.
 
@@ -236,6 +237,66 @@ Only a pull request from a branch of the same repository counts, never one from 
 ### Permissions
 
 With `pull-request`, the caller also grants `pull-requests: write`, and the repository allows GitHub Actions to create pull requests. The tag, the branch and the pull request are made with the job's token, so they need no other secret. GitHub holds the CI of that pull request until someone approves its runs.
+
+## Releases From a Pushed Tag
+
+A project can start a release by pushing a tag. The tag decides the version, so `v1.2.3` releases `1.2.3`, whatever the version file at that commit says. A project opts in by running its release workflow on `push` of `v*.*.*` tags. The library has no setting for it.
+
+The version is checked like [any new version](#versions). A build of a declared [channel](#prerelease-channels) and a [floating tag](#floating-tags) are skipped. Any other tag that is not a valid version fails. The tags that a release pushes with the job's token start no workflow.
+
+The tagged commit must be in the history of a [release branch](#release-branches). When several have it, the release belongs to the default branch if it is one of them, and otherwise stops.
+
+1. The release sets the version, references and changelog in its own checkout, and publishes from that. It does not commit these edits, so the packages name the tagged commit as their source. It logs the files that differ from that commit. The tag is never moved, and the source at the tag keeps its old version.
+2. After [verification](#verification), it updates the release branch as [`branch-updates`](#releases-through-tags-and-pull-requests) says. With `push`, it commits and pushes the update and the next development version. With `pull-request`, it opens one pull request with both. With `none`, it does nothing, so the changelog must already have a dated section, as in a [tag-only release](#tag-only-releases).
+
+```mermaid
+sequenceDiagram
+    actor maintainer as Maintainer
+    participant github as GitHub
+    participant workflow as Release Workflow
+    participant registry as Registry
+    maintainer->>github: Push the tag v1.2.3
+    github->>workflow: Start on the tag
+    workflow->>workflow: Set the version 1.2.3 without a commit, validate and build
+    workflow->>registry: Publish the packages
+    workflow->>github: Create the GitHub Release
+    workflow->>workflow: Verify
+    alt push
+        workflow->>github: Push the version, changelog and next version to the branch
+    else pull-request
+        workflow->>github: Open a pull request with the same changes
+    else none
+        Note over workflow,github: The branch does not change
+    end
+```
+
+### Updating the Branch After the Tag
+
+The branch may have moved past the tag, so the update is made on the tip of the branch:
+
+- The changelog gets a dated section with the released entries, and they are removed from the unreleased section. Entries added after the tag stay unreleased. So does a released entry that was edited after the tag, because it no longer matches. The release warns in its log and in the pull request, and names the entry to remove before the next release.
+- The version, version references and next development version are set, and the hooks that edit files run again. When the branch already has a higher version, only the changelog and the release references are updated, and the hooks do not run. No version is ever lowered.
+
+A project without a changelog, or with [generated notes](#github-release-notes), only gets the version changes. When nothing changes, there is no commit and no pull request.
+
+When the update fails, the package is already published. The run fails and says what is missing, and a rerun makes only the missing update. A `release/` branch that has the update for this version is used as it is. Until the update is on the branch, a new release from that branch stops when the changelog lacks the section of the last release, because it would publish the same entries again. A last release whose tagged commit already had its section needs no update.
+
+### Failures and Reruns
+
+The tag is public before anything is checked, so a release can fail and leave a tag without a release. A dry run of the same version from the branch finds most problems before the tag is pushed.
+
+- When the cause is outside the code, run the workflow again, or dispatch it on the tag. Either finishes the same release.
+- When the code has to change, push a new version. A pushed tag counts as a release only once its version is in the registry, or has a GitHub Release where there is no registry. Until then, later releases ignore it when they compare versions, look for a missing update and choose where the notes start.
+
+The date is the one in an annotated tag, and the date of the tagged commit for a lightweight tag. A rerun on another day then builds the same files. Generated notes are read from the GitHub Release once it exists, because the message of the tag belongs to the person who pushed it. A GitHub Release that a person already created for the tag keeps its notes.
+
+Push one release tag at a time. GitHub starts nothing when more than three tags are pushed at once, and a waiting release is cancelled when another one queues. A cancelled release is run again from its tag.
+
+In such a project, a maintainer releases by pushing the tag, and not by running the release on their machine. That would push the tag as the maintainer, and start a second release.
+
+### Who Can Release
+
+Anyone who can push a matching tag can start a release, and the workflow file is the one at the tagged commit. A project limits this with a tag ruleset for `v*.*.*`, and with the `release` environment, which must allow these tags and can require a reviewer. The check that a release branch has the commit does not replace them, because it is part of the workflow at that commit. A project with such a ruleset releases only from pushed tags, unless the job's token can bypass it.
 
 ## Reviewed Releases
 
@@ -330,11 +391,11 @@ The artifacts and diagnostics are for people. A release never restores them auto
 
 Running a release again reads what exists. It reuses a matching commit, tag, registry version, hosted release and asset, and creates what is missing. A conflict stops it. A rerun never rewinds a branch, moves a release tag or overwrites published content. So project commands and hooks must be safe to run again.
 
-A rerun may also start again from the source commit of a release that was already pushed. It is accepted when a tagged release that [belongs to the branch](#after-it-is-merged) was made from that commit. It moves the checkout forward, finishes that release and makes no second release commit. With a given version in a [tag-only release](#tag-only-releases), the tagged release must also have that version. Rust still refuses this when the release needed no release commit, except in a tag-only release.
+A rerun may also start again from the source commit of a release that was already pushed. It is accepted when a tagged release that [belongs to the branch](#after-it-is-merged) was made from that commit. It moves the checkout forward, finishes that release and makes no second release commit. With a given version in a [tag-only release](#tag-only-releases), and after a release [from a pushed tag](#releases-from-a-pushed-tag), the tagged release must also have that version. Rust still refuses this when the release needed no release commit, except in a tag-only release.
 
 An upload is never retried automatically. A timeout may follow acceptance, so only a registry lookup decides. A version that the registry already has is accepted only when its contents match.
 
-A release [through a pull request](#releases-through-tags-and-pull-requests) and a [tag-only release](#tag-only-releases) continue when the release branch moves. Otherwise, if the branch moves before publication, the release stops. If it moves after publication, the maintainer finishes the release by hand from the preserved artifacts, unless the remote already contains the release commit.
+A release [through a pull request](#releases-through-tags-and-pull-requests), a [tag-only release](#tag-only-releases) and a release [from a pushed tag](#releases-from-a-pushed-tag) continue when the release branch moves. Otherwise, if the branch moves before publication, the release stops. If it moves after publication, the maintainer finishes the release by hand from the preserved artifacts, unless the remote already contains the release commit.
 
 Swift keeps no state and finishes a release from its pushed tag, rebuilding assets from the tagged commit. A failure before the push undoes the local tag, and the release commit if one was made.
 
@@ -348,6 +409,7 @@ Preflight finds missing permissions before any edit, push or publication. It cha
 - With [pull requests](#releases-through-tags-and-pull-requests), that the pull request of the last release is merged, push access to the `release/` branch, instead of to the branch being released, and that no branch named `release` blocks it. Permission to create pull requests is checked where the token can read it, and otherwise only warned about. The error and the warning also offer `none`.
 - With a [tag-only release](#tag-only-releases), that a version is given when one is needed, that the changelog has its dated section when one is used, and push access to the tag, instead of to the branch being released.
 - Repository rulesets that would reject the branch, tag or floating tag pushes that the release makes. A rule the token can bypass is fine. Classic branch protection needs admin access to read, so it only warns.
+- With a release [from a pushed tag](#releases-from-a-pushed-tag), that a release branch has the tagged commit, and that the branch can be updated as `branch-updates` says. The tag itself is not pushed.
 - With containers, the tags of each registry repository.
 
 A channel checks only what it pushes and publishes. Preflight cannot prove that a registry will accept a package. Every reusable workflow runs preflight as its own step before releasing. When that step fails, the failure callback runs once.
@@ -531,11 +593,11 @@ A library offers a reusable workflow, a composite action where the platform allo
 
 The reusable workflow runs in the `release` environment, so required reviewers can gate publication. It declares no permissions of its own. The caller grants `contents: write` to push and release, `id-token: write` for trusted publishing, `actions: read` for artifacts, `attestations: write` for attestations, `packages: write` for `ghcr.io`, and `pull-requests: write` for [releases through pull requests](#releases-through-tags-and-pull-requests).
 
-A release is started by dispatching a release branch. A channel build may also run from CI after a push to a release branch of the same repository, never from a fork or a pull request. Releases queue one at a time per repository, not per branch, and never cancel a running release. GitHub keeps only one pending run per queue, so a third dispatch replaces the waiting one. Channel builds after CI queue apart from releases.
+A release is started by dispatching a release branch, or by [pushing a tag](#releases-from-a-pushed-tag). A channel build may also run from CI after a push to a release branch of the same repository, never from a fork or a pull request. Releases queue one at a time per repository, not per branch, and never cancel a running release. GitHub keeps only one pending run per queue, so a third dispatch replaces the waiting one. Channel builds after CI queue apart from releases.
 
 | Input | Default |
 | --- | --- |
-| `version` | Empty, the version in the repository. A [tag-only release](#tag-only-releases) needs one, unless it is semantic. |
+| `version` | Empty, the version in the repository, or of the [pushed tag](#releases-from-a-pushed-tag). A [tag-only release](#tag-only-releases) needs one, unless it is semantic. |
 | `dry-run` | `false` |
 | `attestations` | Empty |
 | `config` | The configuration file, where there is one |
@@ -560,5 +622,5 @@ These hold in every library.
 - Send a credential only to the service it is for, never to a redirect, a signed storage URL or a download URL.
 - Never print or persist a credential. Saved state holds no credentials.
 - Preflight and dry runs never push or publish.
-- Project commands, hooks and configuration code are trusted and run with release permissions, so they run only from a release branch. A pull request never dispatches a publishing workflow.
+- Project commands, hooks and configuration code are trusted and run with release permissions, so they run only from a release branch, or from a [pushed tag](#releases-from-a-pushed-tag) on a commit in its history. A pull request never dispatches a publishing workflow.
 - Tests of a release never contact a real registry, GitHub or container registry.
