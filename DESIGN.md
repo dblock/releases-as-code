@@ -191,7 +191,7 @@ The version file or manifest holds the version of the next release. An explicit 
 
 Swift has no version file. Its version comes from the argument or the changelog heading, and `major`, `minor` and `patch` bump the latest final release. A [tag-only release](#tag-only-releases) takes only an exact version.
 
-The version is valid for its registry and written the way the registry expects. Build metadata is rejected. A new version is higher than every release that [belongs to the current branch](#after-it-is-merged), so a maintenance branch can release an older line. A rerun of the same release is allowed. A channel build is compared only with the stable releases on its branch, up to the tip, so a prerelease does not block it. The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
+The version is valid for its registry and written the way the registry expects. Build metadata is rejected. A new version is higher than every release that [belongs to the current branch](#after-it-is-merged), so a maintenance branch can release an older line. A rerun of the same release is allowed. A channel build is compared only with the stable releases on its branch, up to the tip, so a prerelease does not block it. The exception is a build version [chosen by an earlier job](#prerelease-channels). The tag is `v` followed by the version. Swift puts the configured `tag-prefix` in place of `v`.
 
 The date is captured once, in the configured time zone, which defaults to `UTC`. A release from a pushed tag takes it [from the tag](#failures-and-reruns).
 
@@ -250,7 +250,7 @@ A dry run of a setup command only prints what the command would do.
 Preflight finds missing permissions before any edit, push or publication. It changes nothing and runs no project command. It checks:
 
 - The checkout and release branch.
-- Trusted publishing, by exchanging the job's OIDC token as publication does. The credential is masked and never used.
+- Trusted publishing, by exchanging the job's OIDC token as publication does. The credential is masked and never used. In Rust, a failure only warns in a dry run, because a fork may have no trusted publisher.
 - Push access, with `git push --dry-run`, which sends nothing.
 - With [pull requests](#releases-through-tags-and-pull-requests), that the pull request of the last release is merged, push access to the `release/` branch, instead of to the branch being released, and that no branch named `release` blocks it. Permission to create pull requests is checked where the token can read it, and otherwise only warned about. The error and the warning also offer `none`.
 - With a [tag-only release](#tag-only-releases), that a version is given when one is needed, that the changelog has its dated section when one is used, and push access to the tag, instead of to the branch being released.
@@ -427,6 +427,8 @@ A semantic release is opt-in. It chooses the version from [Conventional Commits]
 
 A breaking change selects a major version, even from `0.x`. A feature selects a minor version. A fix, a performance change or a revert selects a patch. A revert cancels its original. Without any of these, the release stops before any edit, unless a version is given.
 
+With [tag-only releases](#tag-only-releases), a run without a given version from the source commit of a stable release finishes that release, the highest one when there are several. It does not choose another version.
+
 The first release is `1.0.0`. An explicit version must be stable and higher than the previous release.
 
 Semantic releases are stable and run from the default branch only. They reject prereleases and [maintenance branches](#release-branches), since commit history could select a version that belongs to another line.
@@ -474,6 +476,7 @@ A channel publishes a build of every tested commit, such as `1.3.0-next.14`, wit
 - The tested commit is in the history of a release branch and may be behind its tip.
 - After CI, the build is made for the branch that CI ran on.
 - A rerun on a commit that already has a build of the channel finishes that build and keeps its version, even after a newer stable release.
+- An earlier job may choose the build's version and pass it on as an exact version. With tag-only releases, it stays accepted when a stable release is published in between.
 - Builds of a channel run one at a time.
 
 `keep` limits how many builds stay on GitHub. After a build, older GitHub prereleases of the channel are deleted with their tags, the release first. The current build, stable releases, drafts and other channels stay. Registry versions are never removed. npm and Rust also keep the highest build of each version, and Ruby of each unreleased version, which numbers the next one. .NET keeps the tags of a channel that publishes to nuget.org, because the packages point at them. It removes the tag of a draft, though the draft stays.
