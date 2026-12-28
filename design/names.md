@@ -29,7 +29,7 @@ A name that only one library has is not listed. That library documents it.
 | `runs-on`, `container`, `system-setup-command` | Where the job runs and what it installs first |
 | `tool-repository`, `tool-ref` | Where the release tool is built from |
 | `setup-command`, `build-command`, `validate-command`, `prepare-command`, `prepare-artifacts-command`, `test-command`, `publish-command`, `bump-command`, `success-command`, `failure-command` | Project commands. Every input that takes a command ends in `-command`. |
-| `container-username`, `container-token`, `nuget-api-key`, `pull-request-token` | Secrets |
+| `container-username`, `container-token`, `nuget-api-key` | Secrets |
 | `version`, `tag`, `verification`, `pull-request` | Outputs. `pull-request` is the URL of the pull request that the release opened. |
 
 A toolchain input is named after its tool: `node-version`, `npm-version`, `ruby-version`, `dotnet-version` and Rust's `toolchain`, which is what `rust-toolchain.toml` calls it.
