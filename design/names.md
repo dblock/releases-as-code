@@ -61,6 +61,7 @@ The files are `npr.config.js`, `rgr.json`, `rcr.toml`, `npr.json` and `spr.json`
 | `changelog`, `placeholder` | |
 | `changelog-format` | `automatic`, `keep-a-changelog`, `intridea`, `github-release-notes`, `disabled` |
 | `branch-updates` | `push`, `pull-request`, `none` |
+| `tag-updates` | `commit`, `none` |
 | `next-version` | `patch`, `minor`, `major`, `disabled` or an exact version, as far as the library supports them |
 | `destinations` | `npm`, `rubygems`, `nuget`, `crates-io`, `swift-package-index`, `github`, `container` |
 | `channels` | Each has `destinations` and `keep` |
@@ -90,6 +91,7 @@ The names below follow the library's prefix, such as `RCR_STATUS`.
 | --- | --- |
 | `STATUS` (`success` or `failure`), `RELEASE_VERSION`, `NEXT_VERSION`, `CHANNEL`, `TAG`, `RELEASE_COMMIT`, `VERIFICATION` (`verified`, `not-visible` or `pending`), `ERROR` | The success and failure commands |
 | `ASSET_DIRECTORY`, `RELEASE_VERSION`, `RELEASE_COMMIT` | The package and artifact check commands |
+| `RELEASE_VERSION` | The `validation` commands, when they validate the release and not the next development version |
 
 Command arguments may hold `{artifact-directory}`, `{release-version}` and `{release-commit}`. Registry credentials keep the variable names of their ecosystem, such as `CARGO_REGISTRY_TOKEN` and `NUGET_API_KEY`.
 
