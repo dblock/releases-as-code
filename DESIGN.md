@@ -42,7 +42,7 @@ A library uses the tools and formats of its language and registry. It is not a g
 
 ## Release Order
 
-A release runs these steps in order. A failed step stops the later ones. A release [through pull requests](#releases-through-tags-and-pull-requests) pushes only the tag, skips step 12, and opens a pull request for the branch between steps 13 and 14. A [tag-only release](#tag-only-releases) pushes only the tag and skips step 12. A release [from a pushed tag](#releases-from-a-pushed-tag) already has its tag. It skips steps 4, 9 and 12, only checks the container registries in step 6, and updates the branch between steps 13 and 14.
+A release runs these steps in order. A failed step stops the later ones. A release [through pull requests](#releases-through-tags-and-pull-requests) pushes only the tag, skips step 12, and opens a pull request for the branch between steps 13 and 14. A [tag-only release](#tag-only-releases) pushes only the tag and skips step 12. With [`tag-updates`](#a-tag-on-the-source-commit) set to `none`, step 3 changes no files and step 4 commits nothing. A release [from a pushed tag](#releases-from-a-pushed-tag) already has its tag. It skips steps 4, 9 and 12, only checks the container registries in step 6, and updates the branch between steps 13 and 14.
 
 1. Capture the source commit, version and date once. The checkout is clean, and at the tip of a [release branch](#release-branches) on the remote. The exceptions are a [rerun from the source commit](#reruns) of a pushed release, a rerun [through a pull request](#until-it-is-merged), a [tag-only release](#tag-only-releases) whose branch moved on, and a release [from a pushed tag](#releases-from-a-pushed-tag).
 2. Run [preflight](#preflight).
@@ -122,6 +122,7 @@ The main keys are below, and [Names](design/names.md#configuration-files) lists 
 | `changelog` | `CHANGELOG.md` |
 | `changelog-format` | Detected |
 | `next-version` | `patch`, or `disabled` when [`branch-updates`](#releases-through-tags-and-pull-requests) is `none` |
+| `tag-updates` | `commit`. `none` puts the [tag on the source commit](#a-tag-on-the-source-commit) |
 | `destinations` | The registry and `github` |
 | `channels` | None |
 | `branches` | The default branch |
@@ -319,7 +320,7 @@ With `branch-updates` set to `none`, a release pushes only its tag. It needs no 
 
 A release needs an exact version, such as an input of the workflow, and fails before it edits anything without one. It releases that version whatever the version file on the branch says, and never takes a version from that file or from the changelog heading. `major`, `minor` and `patch` are refused, because running the release again would select another version. The version is still checked like [any new version](#versions). A [semantic release](#semantic-releases) needs none, because it chooses the version from commits. Neither does a [channel build](#prerelease-channels).
 
-The version, references and other prepared files are committed on top of the source commit, and only the tag points to that commit. When nothing changes, the tag points to the source commit itself.
+The version, references and other prepared files are committed on top of the source commit, and only the tag points to that commit. When nothing changes, the tag points to the source commit itself. [`tag-updates`](#a-tag-on-the-source-commit) set to `none` requires that nothing changes.
 
 The changelog is the exception, because the branch would keep the released entries as unreleased and the next release would publish them again. The release stops before it edits anything when the changelog has no dated section for the version. The section is dated in an ordinary pull request first, or the notes are [generated](#github-release-notes) without a changelog file, or the changelog is `disabled`. A semantic release whose notes come from commits is not stopped, because it takes nothing from the changelog.
 
@@ -328,6 +329,21 @@ The changelog is the exception, because the branch would keep the released entri
 The release branch may move before or during the release, because nothing is pushed to it. A release and its reruns only need a source commit in the history of the branch. The version is compared with the releases that belong to the branch up to its tip, so an older commit cannot release a lower version.
 
 Several versions can be released from the same commit, such as `1.2.0-rc.1` and then `1.2.0`. Only a release of the same version is a [rerun](#reruns).
+
+### A Tag on the Source Commit
+
+`tag-updates` says whether a release may commit its changes to the tag:
+
+- `commit`, the default, commits what the release prepared, as described above.
+- `none` commits nothing, so the tag points to the source commit, which is a commit of the release branch.
+
+`none` needs `branch-updates` set to `none`, because the other settings bring a release commit to the branch. A semantic release that writes its notes to the changelog is refused. It needs the changelog `disabled` or [generated notes](#github-release-notes). If a reference, the changelog, a command or a hook changes a tracked file or adds one that Git does not ignore, the release stops before it builds.
+
+The version file, where there is one, keeps its own version, which can be a placeholder. The [package, artifact check and validation commands](design/names.md#environment-variables) get the released version in an environment variable. The names of the files, the SBOM and the GitHub Release have it too. A build from the tag without the variable shows the version in the file.
+
+A registry package must have the released version, or the release stops before it pushes or publishes anything. npm and crates.io packages take it from the version file, so that file must already have it. A [channel](#prerelease-channels) that publishes such a package always stops, because the file never has the version of a build.
+
+The tag of a [channel build](#prerelease-channels) is on the tested commit, and another run on that commit finds the build. A release [from a pushed tag](#releases-from-a-pushed-tag) commits nothing to its tag, so `tag-updates` does not apply to it.
 
 ### Choosing the Setting
 
@@ -347,7 +363,7 @@ A changelog entry merged during the release can end up in the released section w
 
 ### After It Is Merged
 
-A squash or rebase merge leaves the tagged commit outside the history of the branch, and so does a [tag-only release](#tag-only-releases). A stable release or prerelease belongs to a branch when the history has its tagged commit. A release made with `pull-request` or `none` also belongs when the history has the source commit that its release commit was made from. The release commit says so in a `Branch-Updates` trailer with the setting, so this holds after the setting changes. A channel build made on a source commit does not belong to the branch. A maintenance branch is cut from a release tag, or before the source commit of the next line's release, so that it does not take over that release.
+A squash or rebase merge leaves the tagged commit outside the history of the branch, and so does a [tag-only release](#tag-only-releases). A stable release or prerelease belongs to a branch when the history has its tagged commit. A release made with `pull-request` or `none` also belongs when the history has the source commit that its release commit was made from. The release commit says so in a `Branch-Updates` trailer with the setting, so this holds after the setting changes. A [channel build](#prerelease-channels) never belongs to a branch, even when its tag is on a commit of the branch. A maintenance branch is cut from a release tag, or before the source commit of the next line's release, so that it does not take over that release.
 
 This decides which releases a new version is compared with, where the notes and the commits of a [semantic release](#semantic-releases) start, and which [reruns](#reruns) are accepted. A semantic release leaves out the commits of release pull requests.
 
@@ -469,7 +485,7 @@ A channel publishes a build of every tested commit, such as `1.3.0-next.14`, wit
 
 - The version is `<next version>-<channel>.<n>`, so a build sorts before the release it previews. The next version is the one [on the branch](#versions). With [tag-only releases](#tag-only-releases), it can come from the last stable release instead. Ruby publishes the gem as `1.3.0.pre.next.14`.
 - `<n>` is one more than the highest tag of this channel and base version on the remote, starting at 1. Numbers are never reused.
-- The version change is committed on no branch, and only the tag is pushed. No branch, changelog or next version changes.
+- The version change is committed only to the tag, or not at all with [`tag-updates`](#a-tag-on-the-source-commit) set to `none`. Only the tag is pushed. No branch, changelog or next version changes.
 - The tag is pushed before publishing to a registry, because the tag reserves the number.
 - The GitHub Release is a prerelease and never the latest.
 - The destinations default to GitHub alone, because registry versions are permanent.
@@ -522,7 +538,7 @@ A release may have one software bill of materials (SBOM), named by the `sbom` ke
 | .NET | The `CycloneDX` tool, which npr installs in a temporary directory | The NuGet restore |
 | Swift | `swift package generate-sbom`, from Swift 6.4 | `Package.resolved` |
 
-- A generator that is a dependency or that the library installs has an exact version. One that comes with the ecosystem's own tools has theirs. When the generator is missing, or a lockfile that the table names is not in the checkout, the release stops before anything is published and says what to do. The lockfile need not be committed, because the release job may write it.
+- A generator that is a dependency or that the library installs has an exact version. One that comes with the ecosystem's own tools has theirs. When the generator is missing, or a lockfile that the table names is not in the checkout, the release stops before anything is published and says what to do. The lockfile need not be committed, because the release job may write it. With [`tag-updates`](#a-tag-on-the-source-commit) set to `none`, Git must ignore a lockfile that the job writes.
 - The document is CycloneDX JSON, and its CycloneDX version depends on the generator. `cyclonedx` is the only format. Its asset is always `sbom.cdx.json`, because a release has one SBOM. Another asset with that name stops the release.
 - The main component is the released package, with its name, release version and, if it is published to a registry, package URL. In a release of several packages it is the main package of the configuration, or the first one listed, and not the first one published. The others are components.
 - A package URL names a package in a registry. So a package of the repository that is never published there, such as a Rust crate with `publish = false`, has a name and version but no package URL. Otherwise a scanner could match another package with that name.
@@ -599,7 +615,7 @@ Ruby and Swift document the `gh attestation verify` commands instead. Swift also
 
 Projects change a release with code hooks before and after each step, or with commands. The project's entry point for hooks is trusted code with release authority.
 
-Hooks before and after preparation, and before the next version, may edit files, which go into that step's commit. Other hooks leave files unchanged.
+Hooks before and after preparation, and before the next version, may edit files, which go into that step's commit. With [`tag-updates`](#a-tag-on-the-source-commit) set to `none`, they may not. Other hooks leave files unchanged.
 
 The success callback runs once, after the whole release, and never for a prepare, preflight or dry run. The failure callback runs once when a release fails. A failing callback never replaces the release's own error and never turns a failed run into a success.
 
