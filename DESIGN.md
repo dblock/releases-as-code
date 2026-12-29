@@ -490,7 +490,7 @@ Only stable releases move them, and only forward, so a patch of an older line le
 
 The GitHub Release is created after the tag is on the remote, and never creates a tag. Its tag and title are the release tag. Its notes are the released changelog section or the generated notes. GitHub may not see a pushed tag right away, so a library waits for the tag or retries the creation, up to 6 times, 5 seconds apart, or names the release commit when it creates the release.
 
-A rerun finds the release by its tag, reuses what matches and uploads what is missing. It corrects a wrong prerelease or latest flag.
+A rerun finds the release by its tag, reuses what matches and uploads what is missing. It corrects a wrong prerelease or latest flag. It keeps the notes of a release that exists, even when a person edited them.
 
 A GitHub-only release publishes no package to a registry. Everything else is the same, and trusted publishing is skipped.
 
