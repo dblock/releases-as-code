@@ -59,26 +59,40 @@ A release runs these steps in order. A failed step stops the later ones. A relea
 13. [Verify](#verification) what was released.
 14. Run the success callbacks.
 
-This is a typical release, with the step numbers from the list:
+This is a typical release, with the step numbers from the list. The boxes named `push`, `pull-request` and `none` are the values of [`branch-updates`](#releases-through-tags-and-pull-requests):
 
 ```mermaid
-flowchart TD
-    start(["Dispatch"]) --> check["Steps 1–2: Capture the source and run preflight"]
-    check --> prepare["Steps 3–4: Set the version and changelog, validate and commit"]
-    prepare --> build["Steps 5–6: Download, build, check and tag locally"]
-    build --> dry{"Dry run?"}
-    dry -->|Yes| rehearsed(["Upload what was built and stop"])
-    dry -->|No| keep["Step 7: Preserve the artifacts and attest"]
-    keep --> registry["Step 8: Publish to the registry"]
-    registry --> mode{"branch-updates"}
-    mode -->|push| pushboth["Step 9: Push the commit and tag"]
-    mode -->|pull-request or none| pushtag["Step 9: Push only the tag"]
-    pushboth --> hosted["Steps 10–11: Create the GitHub Release, publish images and move floating tags"]
-    pushtag --> hosted
-    hosted --> next["Step 12: With push, commit and push the next development version"]
-    next --> verify["Step 13: Verify"]
-    verify --> pr["With pull-request, open the pull request with both commits"]
-    pr --> done(["Step 14: Run the success callbacks"])
+sequenceDiagram
+    actor maintainer as Maintainer
+    participant github as GitHub
+    participant workflow as Release Workflow
+    participant registry as Registries
+    maintainer->>github: Dispatch from the release branch
+    github->>workflow: Start on the release branch
+    workflow->>workflow: Steps 1–2: Capture the source and run preflight
+    workflow->>workflow: Steps 3–4: Set the version and changelog, validate and commit
+    workflow->>workflow: Steps 5–6: Download, build, check and tag locally
+    break dry run
+        workflow->>github: Upload what was built and stop
+    end
+    workflow->>github: Step 7: Preserve the artifacts and attest
+    workflow->>registry: Step 8: Publish the packages
+    alt push
+        workflow->>github: Step 9: Push the commit and tag
+    else pull-request or none
+        workflow->>github: Step 9: Push only the tag
+    end
+    workflow->>github: Step 10: Create the GitHub Release
+    workflow->>registry: Step 11: Publish container images
+    workflow->>github: Step 11: Move the floating tags
+    opt push
+        workflow->>github: Step 12: Push the next development version
+    end
+    workflow->>workflow: Step 13: Verify
+    opt pull-request
+        workflow->>github: Open a pull request with both commits
+    end
+    workflow->>workflow: Step 14: Run the success callbacks
 ```
 
 Validation runs on the edited files. The project's tests and lint have no time limit other than the job's. A failure before the release commit restores them. New files and other changes stay in the checkout and are listed. npm also keeps a release file that changed after preparation. Ruby restores what `release:prepare` edited, so a custom `prepare-command` that does not run it restores nothing. A custom Rust provider restores nothing unless it implements it. Swift also removes its tag and release commit when a failure comes before the push.
@@ -299,17 +313,18 @@ The pull request comes from the branch `release/` and the release tag, such as `
 ```mermaid
 sequenceDiagram
     actor maintainer as Maintainer
+    participant github as GitHub
     participant workflow as Release Workflow
     participant registry as Registry
-    participant github as GitHub
-    maintainer->>workflow: Dispatch from the release branch
+    maintainer->>github: Dispatch from the release branch
+    github->>workflow: Start on the release branch
     workflow->>workflow: Prepare, commit, build and tag locally
     workflow->>registry: Publish the packages
     workflow->>github: Push only the tag v1.2.0
     workflow->>github: Create the GitHub Release
     workflow->>workflow: Verify
     workflow->>github: Push release/v1.2.0 and open the pull request
-    Note over workflow,github: It holds the release commit and the next development version
+    Note over github,workflow: It holds the release and next version commits
     maintainer->>github: Review and merge the pull request
     Note over maintainer,github: The next release waits for this merge
 ```
