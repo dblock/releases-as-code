@@ -36,15 +36,16 @@ Numbers refer to the [notes](#notes).
 | Version References | Yes | Yes | Yes | Yes | Yes |
 | Globs in Version References | Yes | Yes | Yes | Unreleased | Unreleased |
 | Several Packages, One Version | Yes | Yes | Yes | Yes | N/A |
-| Releases Through Tags and Pull Requests | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
-| Tag-Only Releases | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
-| Tag on the Source Commit | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
+| Releases Through Tags and Pull Requests | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
+| Tag-Only Releases | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
+| Tag on the Source Commit | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Releases From a Pushed Tag | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
 | Semantic Versioning From Commits | Yes | Yes | Yes | Yes | Yes |
 | GitHub-Only Release | Yes | Yes | Yes | Yes | Yes |
 | Floating Git Tags (`v1`, `v1.2`) | Yes | Yes | Yes | Yes | Yes |
 | Prereleases | Yes | Yes | Yes | Yes | Yes |
 | Pre-Release Channels | Yes | Yes | Yes | Yes | Yes |
+| Channel Build Version From an Earlier Job | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
 | Maintenance Branches | Yes | Yes | Yes | Yes | Yes |
 | GitHub Release Assets | Yes | Yes | Yes | Yes | Yes |
 | Downloads Before Packaging | Yes | Yes | Yes | Yes | Yes |
@@ -53,8 +54,8 @@ Numbers refer to the [notes](#notes).
 | Container Image Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | SBOM Release Asset and Attestations | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Generated SBOM | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
-| Generated SBOM of Container Images | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
-| Own Files in a Generated SBOM | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
+| Generated SBOM of Container Images | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
+| Own Files in a Generated SBOM | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Verify After Release | Yes | Yes | Yes | Yes | Yes |
 | Shell Command Hooks | Yes | Yes | Yes | Yes | Yes |
 | Lifecycle Hooks in Code | Yes | Yes | Yes | Yes | Yes |
