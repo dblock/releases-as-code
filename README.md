@@ -1,6 +1,10 @@
 # Releases as Code
 
-Shared design and conventions for the libraries that implement [Releases as Code](https://code.dblock.org/2026/11/12/releases-as-code.html).
+[Releases as Code](https://code.dblock.org/2026/11/12/releases-as-code.html) libraries are written and tested in the same framework as the rest of your code, so they fit your use cases perfectly. Your releases are testable. You don't find out that your release scripts are broken when you release.
+
+The libraries support many kinds of projects, from a single package to a workspace of packages that share a version, a container image, or a project with only a GitHub Release. You can give the version yourself, use the next one your project already names, or have it worked out from commit messages. You can ship stable releases, prereleases, channels such as `next`, and fixes to older versions from maintenance branches. A release can push to the release branch, or, where branch protection prevents that, push only a tag. It can attest where packages and container images were built, and publish a signed software bill of materials (SBOM) that lists what is in them. Start with a short configuration file and add hooks or your own code when you need more. See [features](FEATURES.md).
+
+For example, using [ruby-gem-release](https://github.com/dblock/ruby-gem-release), Grape [released a zillion versions in a day](https://github.com/ruby-grape/grape/issues/3249) (actually 20 in six days, including 14 security fixes).
 
 <a href="video/releases-as-code.mp4"><img src="video/poster.jpg" alt="Play the Releases as Code video" width="540"></a>
 
