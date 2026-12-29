@@ -29,15 +29,22 @@ For example, using [ruby-gem-release](https://github.com/dblock/ruby-gem-release
 A maintainer starts a release from GitHub Actions, and the library does the rest. [Release Order](DESIGN.md#release-order) has every step.
 
 ```mermaid
-flowchart TD
-    merge["Merge changes with changelog entries"] --> dispatch["Dispatch the release workflow"]
-    dispatch --> preflight["Check permissions and trusted publishing"]
-    preflight --> prepare["Set the version, date the changelog and validate"]
-    prepare --> build["Build once, check, preserve and attest"]
-    build --> publish["Publish to the registry"]
-    publish --> github["Push the commit and tag, and create the GitHub Release"]
-    github --> verify["Set the next development version and verify"]
-    verify -->|Next release| merge
+sequenceDiagram
+    actor maintainer as Maintainer
+    participant github as GitHub
+    participant workflow as Release Workflow
+    participant registry as Registry
+    maintainer->>github: Merge changes with changelog entries
+    maintainer->>github: Dispatch the release workflow
+    github->>workflow: Start on the release branch
+    workflow->>workflow: Check permissions and trusted publishing
+    workflow->>workflow: Set the version, date the changelog and validate
+    workflow->>workflow: Build once, check, preserve and attest
+    workflow->>registry: Publish the packages
+    workflow->>github: Push the commit and tag
+    workflow->>github: Create the GitHub Release
+    workflow->>github: Push the next development version
+    workflow->>workflow: Verify
 ```
 
 ## Design
