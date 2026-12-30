@@ -128,8 +128,9 @@ Required reviewers on an environment hold every job that runs in it. The `enviro
 - The caller chooses. The library does not map kinds of runs to environments.
 - An empty value is `release`, so that an empty expression does not skip the approval.
 - GitHub creates a missing environment without protection. The library does not check the environment. Its documents say to create and protect it first, and how to read its rules.
-- A registry's trusted publisher names an environment. A project that publishes from another one updates its [publisher](#trusted-publishing), and removes the old one, which would still publish without approval.
+- A registry's trusted publisher names an environment. A project that publishes from another one adds a [publisher](#trusted-publishing) for it. The old publisher still publishes without approval. If the project removes it, channel builds that publish from the old environment fail, and a dry run there fails in preflight, or in Rust warns.
 - The job waits before its first step, so nothing is built or checked before the approval.
+- The branch can move while the job waits. In npm and Swift, a dispatched job checks out the branch after the wait, so it releases the newest commit. In the others, it checks out the dispatched commit, and stops if the release pushes to the branch. A [tag-only release](#tag-only-releases) still releases the dispatched commit. The documents say not to merge while a release waits.
 
 ### Setup Commands
 

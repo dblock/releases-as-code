@@ -48,29 +48,30 @@ Use these names, in this order, and leave out what the library does not have:
 1. Trusted Publishing
 2. Changelogs
 3. Dry Runs
-4. Recovery
-5. Several Packages per Release
-6. Version and Release References
-7. Markdown Section Editing
-8. Next Development Version
-9. Releases Through Tags and Pull Requests
-10. Floating Tags
-11. Semantic Releases
-12. Maintenance Branches
-13. Prerelease Versions
-14. Prerelease Channels
-15. GitHub-Only Releases
-16. Release Assets
-17. Files Built Elsewhere
-18. Archive Checks
-19. Container Images
-20. Build Provenance
-21. SBOMs
-22. Verification
-23. Hooks and Project Commands
-24. Testing a Release
-25. Pinned Runners and Containers
-26. Custom Jobs
+4. Release Approval
+5. Recovery
+6. Several Packages per Release
+7. Version and Release References
+8. Markdown Section Editing
+9. Next Development Version
+10. Releases Through Tags and Pull Requests
+11. Floating Tags
+12. Semantic Releases
+13. Maintenance Branches
+14. Prerelease Versions
+15. Prerelease Channels
+16. GitHub-Only Releases
+17. Release Assets
+18. Files Built Elsewhere
+19. Archive Checks
+20. Container Images
+21. Build Provenance
+22. SBOMs
+23. Verification
+24. Hooks and Project Commands
+25. Testing a Release
+26. Pinned Runners and Containers
+27. Custom Jobs
 
 Say crates, gems or packages, as the ecosystem does. `Trusted Publishing` also links to the setup of a new package. Put a feature that is not in this list after the closest one, and add it here when a second library has it.
 
