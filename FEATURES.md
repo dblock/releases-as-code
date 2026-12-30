@@ -29,7 +29,7 @@ Numbers refer to the [notes](#notes).
 | Changelog: Intridea | Yes | Yes | Yes | Yes | Yes |
 | GitHub Release Notes Format | Yes | Yes | Yes | Yes | Yes |
 | Dry Run | Yes | Yes | Yes | Yes | Yes |
-| Release Environment Input | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
+| Release Environment Input | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
 | Preflight Command | Yes | Yes | Yes | Yes | Yes |
 | Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |
 | Next Development Version | Yes | Yes | Yes | Yes | Yes |
