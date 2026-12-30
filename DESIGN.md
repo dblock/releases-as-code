@@ -103,7 +103,7 @@ A stable release publishes to the registry before it pushes, so a rejected versi
 
 A library offers a reusable workflow, a composite action where the platform allows, and a command line. All run the same engine.
 
-The reusable workflow runs in the `release` environment, so required reviewers can gate publication. It declares no permissions of its own. The caller grants `contents: write` to push and release, `id-token: write` for trusted publishing, `actions: read` for artifacts, `attestations: write` for attestations, `packages: write` for `ghcr.io`, and `pull-requests: write` for [releases through pull requests](#releases-through-tags-and-pull-requests).
+The reusable workflow runs in the `release` environment, or in [another one](#release-environment), so required reviewers can gate publication. It declares no permissions of its own. The caller grants `contents: write` to push and release, `id-token: write` for trusted publishing, `actions: read` for artifacts, `attestations: write` for attestations, `packages: write` for `ghcr.io`, and `pull-requests: write` for [releases through pull requests](#releases-through-tags-and-pull-requests).
 
 A release is started by dispatching a release branch, or by [pushing a tag](#releases-from-a-pushed-tag). A channel build may also run from CI after a push to a release branch of the same repository, never from a fork or a pull request. Releases queue one at a time per repository, not per branch, and never cancel a running release. GitHub keeps only one pending run per queue, so a third dispatch replaces the waiting one. Channel builds after CI queue apart from releases.
 
@@ -111,6 +111,7 @@ A release is started by dispatching a release branch, or by [pushing a tag](#rel
 | --- | --- |
 | `version` | Empty, the version in the repository, or of the [pushed tag](#releases-from-a-pushed-tag). A [tag-only release](#tag-only-releases) needs one, unless it is semantic. |
 | `dry-run` | `false` |
+| `environment` | `release` |
 | `attestations` | Empty |
 | `config` | The configuration file, where there is one |
 | `git-user-name`, `git-user-email` | The GitHub Actions bot |
@@ -118,7 +119,17 @@ A release is started by dispatching a release branch, or by [pushing a tag](#rel
 | `container` | Empty |
 | `system-setup-command` | Empty |
 
-Ruby and Swift have no `config` input. `runs-on`, `container` and `system-setup-command` are inputs of the reusable workflow only. Inputs for a language's toolchain and project commands are documented by each library.
+Ruby and Swift have no `config` input. `environment`, `runs-on`, `container` and `system-setup-command` are inputs of the reusable workflow only. Inputs for a language's toolchain and project commands are documented by each library.
+
+### Release Environment
+
+Required reviewers on an environment hold every job that runs in it. The `environment` input chooses the environment of the release job, so a project can require approval for releases, and not for dry runs or channel builds. A caller cannot do this itself, because GitHub does not allow `environment` on a job that calls a reusable workflow.
+
+- The caller chooses. The library does not map kinds of runs to environments.
+- An empty value is `release`, so that an empty expression does not skip the approval.
+- GitHub creates a missing environment without protection. The library does not check the environment. Its documents say to create and protect it first, and how to read its rules.
+- A registry's trusted publisher names an environment. A project that publishes from another one updates its [publisher](#trusted-publishing), and removes the old one, which would still publish without approval.
+- The job waits before its first step, so nothing is built or checked before the approval.
 
 ### Setup Commands
 
@@ -190,7 +201,7 @@ A glob cannot tell that a file is missing, such as the image of one platform. Li
 
 Registries are published with trusted publishing: the job's OIDC token is exchanged for a short-lived registry credential just before publishing. The credential is masked. No long-lived registry secret is required. .NET accepts an API key as a fallback.
 
-The publisher trusts the workflow file that runs the publishing, and the `release` environment. Swift has no registry credential.
+The publisher trusts the workflow file that runs the publishing, and the [environment](#release-environment) of the release job, by default `release`. Swift has no registry credential.
 
 A library that publishes to a second registry or destination keeps the same rules: publish only what was checked, and never replace what is there.
 
@@ -252,7 +263,7 @@ The notes are generated once, before any edit. Notes without a pull request stop
 
 ## Dry Run
 
-The `dry-run` input, `false` by default, rehearses a release in the same job, environment and permissions. It runs preflight, then prepares the release up to publication, including validation, packaging, downloads, asset checks and the [SBOM](#sbom). It uploads what it built.
+The `dry-run` input, `false` by default, rehearses a release in the same job, with the same permissions, and in the same environment unless the caller [chooses another](#release-environment). It runs preflight, then prepares the release up to publication, including validation, packaging, downloads, asset checks and the [SBOM](#sbom). It uploads what it built.
 
 It never pushes, publishes, attests, opens a pull request, creates a GitHub Release or runs success callbacks. Its commits and tags are discarded with the runner. Project commands and hooks run as in a release, so they must not publish.
 
@@ -450,7 +461,7 @@ In such a project, a maintainer releases by pushing the tag, and not by running 
 
 ### Who Can Release
 
-Anyone who can push a matching tag can start a release, and the workflow file is the one at the tagged commit. A project limits this with a tag ruleset for `v*.*.*`, and with the `release` environment, which must allow these tags and can require a reviewer. The check that a release branch has the commit does not replace them, because it is part of the workflow at that commit. A project with such a ruleset releases only from pushed tags, unless the job's token can bypass it.
+Anyone who can push a matching tag can start a release, and the workflow file is the one at the tagged commit. A project limits this with a tag ruleset for `v*.*.*`, and with the [environment](#release-environment) of the release job, which must allow these tags and can require a reviewer. The check that a release branch has the commit does not replace them, because it is part of the workflow at that commit. A project with such a ruleset releases only from pushed tags, unless the job's token can bypass it.
 
 ## Semantic Releases
 

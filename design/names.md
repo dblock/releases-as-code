@@ -20,11 +20,12 @@ A name that only one library has is not listed. That library documents it.
 
 | Name | Meaning |
 | --- | --- |
-| `release.yml` | The reusable workflow, which runs in the `release` environment |
+| `release.yml` | The reusable workflow, which runs in the `release` environment by default |
 | `version` | An exact version or a channel. Swift also takes `major`, `minor` and `patch`, except in a [tag-only release](../DESIGN.md#tag-only-releases). |
 | `config` | The configuration file |
 | `root` | The directory that holds the package |
 | `dry-run`, `attestations`, `timezone` | As described in the [design](../DESIGN.md) |
+| `environment` | The GitHub [environment](../DESIGN.md#release-environment) of the release job, by default `release` |
 | `git-user-name`, `git-user-email` | Default to `github-actions[bot]` and `41898282+github-actions[bot]@users.noreply.github.com` |
 | `runs-on`, `container`, `system-setup-command` | Where the job runs and what it installs first |
 | `tool-repository`, `tool-ref` | Where the release tool is built from |

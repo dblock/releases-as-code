@@ -1,6 +1,6 @@
 # Features
 
-What each library does, and which has which feature. The map reflects each default branch on 2026-12-29, and the features agreed for all libraries.
+What each library does, and which has which feature. The map reflects each default branch on 2026-12-30, and the features agreed for all libraries.
 
 ## Shared Behavior
 
@@ -29,6 +29,7 @@ Numbers refer to the [notes](#notes).
 | Changelog: Intridea | Yes | Yes | Yes | Yes | Yes |
 | GitHub Release Notes Format | Yes | Yes | Yes | Yes | Yes |
 | Dry Run | Yes | Yes | Yes | Yes | Yes |
+| Release Environment Input | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
 | Preflight Command | Yes | Yes | Yes | Yes | Yes |
 | Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |
 | Next Development Version | Yes | Yes | Yes | Yes | Yes |
