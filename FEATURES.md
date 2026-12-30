@@ -45,7 +45,7 @@ Numbers refer to the [notes](#notes).
 | Floating Git Tags (`v1`, `v1.2`) | Yes | Yes | Yes | Yes | Yes |
 | Prereleases | Yes | Yes | Yes | Yes | Yes |
 | Pre-Release Channels | Yes | Yes | Yes | Yes | Yes |
-| Channel Build Version From an Earlier Job | Not Yet | Not Yet | Yes | Not Yet | Not Yet |
+| Channel Build Version From an Earlier Job | Unreleased | Unreleased | Yes | Unreleased | Unreleased |
 | Maintenance Branches | Yes | Yes | Yes | Yes | Yes |
 | GitHub Release Assets | Yes | Yes | Yes | Yes | Yes |
 | Downloads Before Packaging | Yes | Yes | Yes | Yes | Yes |
