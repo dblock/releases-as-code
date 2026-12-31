@@ -30,7 +30,6 @@ Numbers refer to the [notes](#notes).
 | GitHub Release Notes Format | Yes | Yes | Yes | Yes | Yes |
 | Dry Run | Yes | Yes | Yes | Yes | Yes |
 | Release Environment Input | Unreleased | Unreleased | Unreleased | Unreleased | Unreleased |
-| Release of an Earlier Commit | Not Yet | Not Yet | Not Yet | Not Yet | Not Yet |
 | Preflight Command | Yes | Yes | Yes | Yes | Yes |
 | Safe Rerun After Failure | Yes | Yes | Yes | Yes | Yes |
 | Next Development Version | Yes | Yes | Yes | Yes | Yes |

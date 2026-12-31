@@ -110,7 +110,6 @@ A release is started by dispatching a release branch, or by [pushing a tag](#rel
 | Input | Default |
 | --- | --- |
 | `version` | Empty, the version in the repository, or of the [pushed tag](#releases-from-a-pushed-tag). A [tag-only release](#tag-only-releases) needs one, unless it is semantic. |
-| `commit` | Empty, the head of the dispatched branch, or an [earlier commit](#releasing-an-earlier-commit) of it |
 | `dry-run` | `false` |
 | `environment` | `release` |
 | `attestations` | Empty |
@@ -131,21 +130,7 @@ Required reviewers on an environment hold every job that runs in it. The `enviro
 - GitHub creates a missing environment without protection. The library does not check the environment. Its documents say to create and protect it first, and how to read its rules.
 - A registry's trusted publisher names an environment. A project that publishes from another one adds a [publisher](#trusted-publishing) for it. The old publisher still publishes without approval. If the project removes it, channel builds that publish from the old environment fail, and a dry run there fails in preflight, or in Rust warns.
 - The job waits before its first step, so nothing is built or checked before the approval.
-- The branch can move while the job waits. In npm and Swift, a dispatched job checks out the branch after the wait, so it releases the newest commit. In the others, it checks out the dispatched commit, and stops if the release pushes to the branch. A [tag-only release](#tag-only-releases) still releases the dispatched commit. The documents say not to merge while a release waits, or to name the [commit](#releasing-an-earlier-commit) where the release accepts it.
-
-### Releasing an Earlier Commit
-
-The `commit` input releases an earlier commit of the dispatched branch, such as the one that a [dry run](#dry-run) checked, after the branch moved. The reusable workflow checks the commit out. A caller of the composite action checks it out, and passes the same value to the action.
-
-- The value is a full 40-character SHA in lowercase. A branch, a tag or a short SHA is refused, because it could name another commit later.
-- The commit must be checked out, and in the history of the commit that was dispatched, `GITHUB_SHA`. This is checked before any step runs code of the project, including setup, configuration and hooks. When the check fails or did not run, no callback runs either.
-- The release must be a [tag-only release](#tag-only-releases) or a [channel build](#prerelease-channels). Any other release brings commits to its branch, so it starts at the head of the branch and refuses the input. The error says so.
-- Only a dispatch accepts it. A run after CI, or from a push, already names its commit, and refuses the input.
-- The release is still made for the dispatched branch, and versions are compared as in any other release from it.
-- The configuration and the project come from the given commit, and the workflow files come from the head of the branch.
-- Jobs that the caller adds, such as ones that build the release files, check out the same commit. They run before the library's check, so they check the history themselves before they run code of the commit.
-- A dry run accepts the input and makes the same checks.
-- `GITHUB_SHA` is still the head of the branch, so [provenance](#attestations) names that commit and not the released one. The documents say so.
+- The branch can move while the job waits. In npm and Swift, a dispatched job checks out the branch after the wait, so it releases the newest commit. In the others, it checks out the dispatched commit, and stops if the release pushes to the branch. A [tag-only release](#tag-only-releases) still releases the dispatched commit. The documents say not to merge while a release waits.
 
 ### Setup Commands
 
@@ -618,7 +603,7 @@ A release may push images that the project built to OCI registries. The images a
 
 | Kind | What It Signs |
 | --- | --- |
-| `build-provenance` | The workflow that released the files and images, and the commit it ran on, which is not the released one with the [`commit` input](#releasing-an-earlier-commit) |
+| `build-provenance` | The workflow that released the files and images, and the commit it ran on |
 | `sbom` | The release's [SBOM](#sbom), for the same files and images |
 
 The kinds are independent, so `sbom` alone signs no provenance. Asking for `sbom` without an `sbom` key in the configuration stops the release before it changes anything.

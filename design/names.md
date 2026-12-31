@@ -24,7 +24,6 @@ A name that only one library has is not listed. That library documents it.
 | `version` | An exact version or a channel. Swift also takes `major`, `minor` and `patch`, except in a [tag-only release](../DESIGN.md#tag-only-releases). |
 | `config` | The configuration file |
 | `root` | The directory that holds the package |
-| `commit` | The full SHA of an [earlier commit](../DESIGN.md#releasing-an-earlier-commit) of the dispatched branch to release |
 | `dry-run`, `attestations`, `timezone` | As described in the [design](../DESIGN.md) |
 | `environment` | The GitHub [environment](../DESIGN.md#release-environment) of the release job, by default `release` |
 | `git-user-name`, `git-user-email` | Default to `github-actions[bot]` and `41898282+github-actions[bot]@users.noreply.github.com` |
