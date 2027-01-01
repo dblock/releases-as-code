@@ -24,6 +24,16 @@ When you add, change or remove a feature, or fix a bug the others may share:
 
 [FEATURES](FEATURES.md) maps which library has which feature. Read it before changing a feature. A change that adds, changes or removes a feature in any library is not finished until the map is updated, so offer a PR here along with it. Add a row for a new feature, with a value for every library. Rows here, and sections in [DESIGN](DESIGN.md), go from what every project uses to what few projects need. Use the statuses that the map defines, and update them when a feature is merged and when it ships.
 
+## GitHub Actions
+
+Each library locks the actions its workflows use in `.github/workflows/actions.lock`, a [workflow dependency lockfile](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles). GitHub runs only the locked commits, and rejects one that is not reachable from its tag in the action's own repository. A commit SHA in a workflow has no such check.
+
+- A workflow names an action by its full version tag, such as `actions/checkout@v7.0.1`, never a branch or a partial version such as `v7`. An action that publishes no full version, such as `dtolnay/rust-toolchain`, uses the tag it has. This includes the reusable release workflow, whose actions the library's lockfile locks for every project that calls it.
+- The composite action keeps a full commit SHA for every action, with the version in a comment, and the same versions as the reusable workflow. A project that runs it may have no lockfile, and a tag there would have no check.
+- A workflow runs the library's own action as `$/`, never `./`. The lockfile cannot cover the actions that a `./` action uses. `$/` runs the action at the workflow's own commit, and the lockfile locks its actions.
+- The lockfile does not cover a call to a reusable workflow in another repository either. Such a call keeps a full commit SHA with the version in a comment.
+- Run `gh actions-lock`, from the [gh-actions-lock](https://github.com/github/gh-actions-lock) extension, after adding a workflow or an action. Never edit the lockfile by hand. Dependabot updates the tags, the SHAs and the lockfile.
+
 ## Blog Post
 
 The post is `_posts/2026/2026-11-12-releases-as-code.markdown` in [dblock/code.dblock.org](https://github.com/dblock/code.dblock.org). If a change makes it wrong or incomplete, such as its examples, what a library lacks, or how they differ, tell the user and offer to update it. Describe only released features.
